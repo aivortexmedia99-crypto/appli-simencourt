@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
 import { Empty, Initials, Loading, PageHeader } from '../../ui/PageHeader'
+import { evolutionRang } from './evolution'
+import { EvolutionChart } from './EvolutionChart'
 import { formatKickoff } from '../../lib/dates'
 import { getCompetition, getClassement, listMatches, saveScore, type Competition, type Ligne, type Match, type Forfait } from './api'
 
@@ -132,6 +134,16 @@ export function ClassementPage() {
           {comp.fff_url && <a className="underline" href={comp.fff_url} target="_blank" rel="noreferrer">Voir sur le site de la FFF</a>}
         </p>
       </section>
+
+      {(() => {
+        const evol = evolutionRang(matches, table)
+        return evol.length > 1 && (
+          <section className="card">
+            <p className="eyebrow mb-3">Évolution de notre place</p>
+            <EvolutionChart points={evol} equipes={table.filter((l) => !l.forfait_general).length} />
+          </section>
+        )
+      })()}
 
       {aSaisir.length > 0 && isCoach && (
         <section><h3 className="eyebrow mb-3 px-1">Scores à saisir</h3><ul className="list-group">{aSaisir.map((m) => <MatchRow key={m.id} m={m} />)}</ul></section>

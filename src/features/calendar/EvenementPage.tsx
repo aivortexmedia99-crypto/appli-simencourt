@@ -12,6 +12,7 @@ import { ConvocationPanel } from '../convocations/ConvocationPanel'
 import { TachesPanel } from '../taches/TachesPanel'
 import { CovoitPanel } from '../covoit/CovoitPanel'
 import { AfficheMatchButton } from '../affiches/AfficheButtons'
+import { MeteoBadge } from '../meteo/MeteoBadge'
 import { Loading, PageHeader, Empty, Initials } from '../../ui/PageHeader'
 
 const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
@@ -61,6 +62,7 @@ export function EvenementPage() {
             {event.meet_at && <li className="flex items-center gap-2.5"><Clock size={17} className="text-rose" />RDV {formatTime(event.meet_at)}</li>}
             {lieu && <li className="flex items-start gap-2.5"><MapPin size={17} className="mt-0.5 shrink-0 text-rose" />{lieu}</li>}
           </ul>
+          <MeteoBadge lieu={event} startsAt={event.starts_at} />
           {lieu && (
             <a href={event.maps_url ?? mapsLink(lieu)} target="_blank" rel="noreferrer" className="btn-primary w-full">
               <Navigation size={18} />Itinéraire

@@ -12,6 +12,7 @@ import { listMessages, type Msg } from '../messages/api'
 import { Initials } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
 import { AnniversairesCard } from '../honneur/AnniversairesCard'
+import { MeteoBadge } from '../meteo/MeteoBadge'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 
@@ -89,6 +90,7 @@ export function AccueilPage() {
                 {next.location && <li className="flex items-center gap-2"><MapPin size={16} className="text-rose" />{next.location}</li>}
               </ul>
             </Link>
+            <MeteoBadge lieu={next} startsAt={next.starts_at} />
             <div className="border-t border-line pt-5"><ConvocationPanel event={next} compact /></div>
           </div>
         )}

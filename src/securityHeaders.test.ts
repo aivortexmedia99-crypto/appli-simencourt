@@ -12,3 +12,8 @@ test('en-têtes de sécurité servis sur toutes les pages', () => {
   expect(headers).toContain('wss://mdxzettsfwuhvizasyfd.supabase.co')
   expect(headers).not.toContain("'unsafe-eval'")
 })
+
+test('la météo (Open-Meteo) est autorisée, et rien d’autre de nouveau', () => {
+  const csp = headers.split('\n').find((l) => l.includes('Content-Security-Policy'))!
+  expect(csp).toContain('connect-src \'self\' https://mdxzettsfwuhvizasyfd.supabase.co wss://mdxzettsfwuhvizasyfd.supabase.co https://api.open-meteo.com;')
+})

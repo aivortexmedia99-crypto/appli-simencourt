@@ -102,3 +102,11 @@
 }
 .switch:checked { background: var(--color-rose); }
 .switch:checked::after { transform: translateX(1.2rem); }
+
+/* Impression du bilan : fond blanc, texte sombre, sans la barre du bas. */
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  nav, .print\:hidden { display: none !important; }
+  .card, .pitch, .list-group { background: #fff !important; color: #111 !important; box-shadow: none !important; border: 1px solid #ddd; }
+  .text-mist, .text-white\/85 { color: #444 !important; }
+}

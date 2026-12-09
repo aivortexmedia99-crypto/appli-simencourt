@@ -4,4 +4,4 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mdxzettsfwuhvizasyfd.supabase.co; connect-src 'self' https://mdxzettsfwuhvizasyfd.supabase.co wss://mdxzettsfwuhvizasyfd.supabase.co; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mdxzettsfwuhvizasyfd.supabase.co; connect-src 'self' https://mdxzettsfwuhvizasyfd.supabase.co wss://mdxzettsfwuhvizasyfd.supabase.co https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
