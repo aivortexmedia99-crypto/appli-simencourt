@@ -5,6 +5,7 @@ import { CLUB_NAME } from '../../lib/club'
 import { score, currentMinute, type Action, type Lineup, type Sheet } from './logic'
 import * as api from './api'
 import { PrepareSheet } from './PrepareSheet'
+import { VotePanel } from '../vote/VotePanel'
 
 type Step =
   | { t: 'but_nous' } | { t: 'passe'; buteuse: string }
@@ -155,6 +156,10 @@ export function FeuillePage() {
             }}>Fin du match</button>
           )}
         </section>
+      )}
+
+      {sheet.status === 'termine' && (
+        <VotePanel eventId={id} lineup={lineup.map((l) => ({ id: l.member_id, name: name.get(l.member_id) ?? '?' }))} />
       )}
 
       <section>

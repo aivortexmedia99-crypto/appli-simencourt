@@ -7,6 +7,7 @@ import { getEvent, type Event } from './api'
 import { eventTitle } from './format'
 import { EvenementForm } from './EvenementForm'
 import { ConvocationPanel } from '../convocations/ConvocationPanel'
+import { TachesPanel } from '../taches/TachesPanel'
 
 export function EvenementPage() {
   const { id = '' } = useParams()
@@ -32,12 +33,16 @@ export function EvenementPage() {
         {event.kind === 'match' && <p className="text-sm text-white/60">Football {event.format === 'a8' ? 'à 8' : 'à 11'}</p>}
       </section>
       {event.kind === 'match' && (
-        <Link to={`/match/${event.id}`} className="block rounded-xl bg-rose py-3 text-center font-semibold">⚽ Feuille de match en direct</Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to={`/compo/${event.id}`} className="rounded-xl bg-white/10 py-3 text-center font-semibold">📋 Compo</Link>
+          <Link to={`/match/${event.id}`} className="rounded-xl bg-rose py-3 text-center font-semibold">⚽ Feuille de match</Link>
+        </div>
       )}
       {member && can(member.role, 'gerer_evenements') && (
         <button className="rounded-xl bg-white/10 px-4 py-2 text-sm" onClick={() => setEditing(true)}>Modifier</button>
       )}
       <ConvocationPanel event={event} />
+      <TachesPanel eventId={event.id} />
     </div>
   )
 }

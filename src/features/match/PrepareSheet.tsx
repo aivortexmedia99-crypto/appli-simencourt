@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import { listConvocations } from '../convocations/api'
+import { getCompo } from '../compo/api'
 
 /** Préparation de la feuille : durée, match de championnat lié, joueuses (titulaires / remplaçantes). */
 export function PrepareSheet({ ev, teamId, onCreated }: { ev: api.EventLite; teamId: string; onCreated: () => void }) {
@@ -12,10 +13,13 @@ export function PrepareSheet({ ev, teamId, onCreated }: { ev: api.EventLite; tea
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([api.listPlayers(teamId), listConvocations(ev.id).catch(() => [])]).then(([ps, convs]) => {
+    Promise.all([api.listPlayers(teamId), listConvocations(ev.id).catch(() => []), getCompo(ev.id).catch(() => null)]).then(([ps, convs, compo]) => {
       setPlayers(ps)
       const presentes = new Set(convs.filter((c) => c.status === 'presente').map((c) => c.member_id))
-      setRoles(Object.fromEntries(ps.map((p) => [p.id, presentes.size === 0 || presentes.has(p.id) ? 'tit' : 'non'])))
+      const titulaires = new Set(Object.values(compo?.placements ?? {}))
+      setRoles(Object.fromEntries(ps.map((p) => [p.id,
+        titulaires.size > 0 ? (titulaires.has(p.id) ? 'tit' : presentes.has(p.id) ? 'rempl' : 'non')
+          : presentes.size === 0 || presentes.has(p.id) ? 'tit' : 'non'])))
     })
     api.listOurCompMatches(teamId).then((cs) => {
       setComp(cs)
