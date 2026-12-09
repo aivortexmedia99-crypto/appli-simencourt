@@ -4,6 +4,9 @@ import { useSession } from './features/auth/AuthProvider'
 import { ConnexionPage } from './features/auth/ConnexionPage'
 import { RejoindrePage } from './features/invites/RejoindrePage'
 import { CalendrierPage } from './features/calendar/CalendrierPage'
+import { EvenementPage } from './features/calendar/EvenementPage'
+import { AccueilPage } from './features/home/AccueilPage'
+import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 
 export { CLUB_NAME }
 
@@ -33,10 +36,10 @@ export function AppRoutes() {
     <Routes>
       <Route path="/connexion" element={<Shell><ConnexionPage /></Shell>} />
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
-      <Route path="/r/:token" element={<Shell />} />
-      <Route path="/" element={<Shell><Membres>{null}</Membres></Shell>} />
+      <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
+      <Route path="/" element={<Shell><Membres><AccueilPage /></Membres></Shell>} />
       <Route path="/calendrier" element={<Shell><Membres><CalendrierPage /></Membres></Shell>} />
-      <Route path="/evenement/:id" element={<Shell><Membres>{null}</Membres></Shell>} />
+      <Route path="/evenement/:id" element={<Shell><Membres><EvenementPage /></Membres></Shell>} />
     </Routes>
   )
 }
