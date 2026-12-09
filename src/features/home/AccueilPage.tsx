@@ -10,6 +10,7 @@ import { getCompetition, getClassement, listMatches } from '../classement/api'
 import { formeRecente, type Issue } from '../classement/forme'
 import { listMessages, type Msg } from '../messages/api'
 import { Initials } from '../../ui/PageHeader'
+import { Reseaux } from '../club/Reseaux'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 

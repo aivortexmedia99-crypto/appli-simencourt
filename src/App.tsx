@@ -21,6 +21,7 @@ import { PhotosPage } from './features/photos/PhotosPage'
 import { PlusPage } from './features/plus/PlusPage'
 import { MembresPage } from './features/members/MembresPage'
 import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
+import { StadesPage } from './features/club/StadesPage'
 
 export { CLUB_NAME }
 
@@ -72,6 +73,7 @@ export function AppRoutes() {
       <Route path="/photos" element={<AppPage><PhotosPage /></AppPage>} />
       <Route path="/equipe" element={<AppPage><PlusPage /></AppPage>} />
       <Route path="/plus" element={<Navigate to="/equipe" replace />} />
+      <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />
       <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
       <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
       <Route path="/evenement/:id" element={<AppPage><EvenementPage /></AppPage>} />

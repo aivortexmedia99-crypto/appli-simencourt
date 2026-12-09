@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
-import { BarChart3, Camera, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
+import { BarChart3, Camera, MapPinned, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
+import { Reseaux } from '../club/Reseaux'
 
 type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
 
@@ -54,8 +55,13 @@ export function PlusPage() {
       <Group title="Vie du club" items={[
         { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },
         { to: '/photos', Icon: Camera, label: 'Photos', desc: 'Les albums des matchs' },
+        { to: '/stades', Icon: MapPinned, label: 'Stades', desc: 'Adresses et itinéraires de la poule' },
         ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),
       ]} />
+      <div>
+        <h3 className="eyebrow mb-2 px-1">Suivre le club</h3>
+        <Reseaux />
+      </div>
     </section>
   )
 }

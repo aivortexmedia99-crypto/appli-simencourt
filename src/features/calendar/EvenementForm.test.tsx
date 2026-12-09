@@ -37,6 +37,19 @@ test('enregistre un match en heure de Paris avec lien de carte', async () => {
   expect(api.saveEvent).toHaveBeenCalledWith(expect.objectContaining({
     team_id: 'team-1', kind: 'match', opponent: 'Labourse RC', is_home: false, competition: 'championnat', format: 'a11',
     starts_at: '2026-12-13T10:00:00.000Z', meet_at: '2026-12-13T08:45:00.000Z',
-    location: 'Stade de Labourse', maps_url: 'https://maps.google.com/?q=Stade%20de%20Labourse',
+    location: 'Stade de Labourse', maps_url: 'https://www.google.com/maps/search/?api=1&query=Stade%20de%20Labourse',
   }))
+})
+
+test('lieu rempli tout seul avec le stade de l’adversaire ou le nôtre', async () => {
+  render(<EvenementForm teamId="team-1" onSaved={vi.fn()} onCancel={vi.fn()} />)
+  await userEvent.type(screen.getByLabelText('Adversaire'), 'Barlin AS')
+  await userEvent.click(screen.getByRole('button', { name: 'Extérieur' }))
+  expect(screen.getByLabelText('Lieu')).toHaveValue('Stade Raymond Derancy, rue de Versailles, 62620 Barlin')
+  await userEvent.click(screen.getByRole('button', { name: 'Domicile' }))
+  expect(screen.getByLabelText('Lieu')).toHaveValue('Terrain de Simencourt, rue de Gouy, 62123 Simencourt')
+  await userEvent.clear(screen.getByLabelText('Lieu'))
+  await userEvent.type(screen.getByLabelText('Lieu'), 'Salle des sports')
+  await userEvent.click(screen.getByRole('button', { name: 'Extérieur' }))
+  expect(screen.getByLabelText('Lieu')).toHaveValue('Salle des sports')
 })

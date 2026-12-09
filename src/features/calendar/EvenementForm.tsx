@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { toParisParts, toUtcIso } from '../../lib/dates'
 import { saveEvent, type Event } from './api'
+import { findStade, mapsLink, stadeLieu } from '../../lib/stades'
 
 type Props = { teamId: string; initial?: Event; onSaved: (e: Event) => void; onCancel: () => void }
 
@@ -27,10 +28,14 @@ export function EvenementForm({ teamId, initial, onSaved, onCancel }: Props) {
   const [date, setDate] = useState(start.date)
   const [time, setTime] = useState(start.time)
   const [meet, setMeet] = useState(initial?.meet_at ? toParisParts(initial.meet_at).time : '')
-  const [location, setLocation] = useState(initial?.location ?? '')
+  const [typed, setTyped] = useState(initial?.location ?? '')
+  const [touched, setTouched] = useState(!!initial?.location)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const isMatch = kind === 'match'
+  // Tant que le lieu n'a pas été saisi à la main, on propose le stade (le nôtre à domicile, celui de l'adversaire à l'extérieur).
+  const stade = isMatch ? findStade(home === 'dom' ? 'SIMENCOURT' : opponent) : null
+  const location = touched ? typed : stade ? stadeLieu(stade) : typed
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -49,7 +54,7 @@ export function EvenementForm({ teamId, initial, onSaved, onCancel }: Props) {
         starts_at: toUtcIso(date, time),
         meet_at: isMatch && meet ? toUtcIso(date, meet) : null,
         location: location.trim() || null,
-        maps_url: location.trim() ? 'https://maps.google.com/?q=' + encodeURIComponent(location.trim()) : null,
+        maps_url: location.trim() ? mapsLink(location.trim()) : null,
       })
       onSaved(saved)
     } catch {
@@ -75,7 +80,7 @@ export function EvenementForm({ teamId, initial, onSaved, onCancel }: Props) {
       <label className="label">Date<input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label className="label">{isMatch ? "Heure du coup d'envoi" : 'Heure'}<input type="time" className={input} value={time} onChange={(e) => setTime(e.target.value)} /></label>
       {isMatch && <label className="label">Heure de rendez-vous<input type="time" className={input} value={meet} onChange={(e) => setMeet(e.target.value)} /></label>}
-      <label className="label">Lieu<input className={input} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Adresse ou nom du stade" /></label>
+      <label className="label">Lieu<input className={input} value={location} onChange={(e) => { setTouched(true); setTyped(e.target.value) }} placeholder="Adresse ou nom du stade" /></label>
       {error && <p role="alert" className="text-sm text-rose">{error}</p>}
       <div className="flex gap-1 rounded-2xl bg-ink/60 p-1 ring-1 ring-inset ring-line">
         <button type="button" onClick={onCancel} className="btn-ghost flex-1">Annuler</button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { CalendarDays, ClipboardList, Clock, MapPin, Pencil, Radio } from 'lucide-react'
+import { CalendarDays, ClipboardList, Clock, MapPin, Navigation, Pencil, Radio } from 'lucide-react'
+import { findStade, mapsLink, stadeLieu } from '../../lib/stades'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
 import { formatKickoff, formatTime } from '../../lib/dates'
@@ -33,6 +34,8 @@ export function EvenementPage() {
     )
   }
   const isMatch = event.kind === 'match'
+  const stade = isMatch && !event.location ? findStade(event.is_home ? 'SIMENCOURT' : event.opponent) : null
+  const lieu = event.location ?? (stade ? stadeLieu(stade) : null)
   return (
     <div className="space-y-7">
       <section>
@@ -55,12 +58,13 @@ export function EvenementPage() {
           <ul className="space-y-2 text-[15px] text-white/85">
             <li className="flex items-center gap-2.5"><CalendarDays size={17} className="text-rose" />{formatKickoff(event.starts_at)}</li>
             {event.meet_at && <li className="flex items-center gap-2.5"><Clock size={17} className="text-rose" />RDV {formatTime(event.meet_at)}</li>}
-            {event.location && (
-              <li className="flex items-center gap-2.5"><MapPin size={17} className="text-rose" />
-                {event.maps_url ? <a href={event.maps_url} target="_blank" rel="noreferrer" className="underline decoration-rose/60 underline-offset-4 hover:decoration-rose">{event.location}</a> : event.location}
-              </li>
-            )}
+            {lieu && <li className="flex items-start gap-2.5"><MapPin size={17} className="mt-0.5 shrink-0 text-rose" />{lieu}</li>}
           </ul>
+          {lieu && (
+            <a href={event.maps_url ?? mapsLink(lieu)} target="_blank" rel="noreferrer" className="btn-primary w-full">
+              <Navigation size={18} />Itinéraire
+            </a>
+          )}
         </div>
       </section>
 
