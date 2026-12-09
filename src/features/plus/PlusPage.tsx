@@ -4,6 +4,7 @@ import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
+import { PageSupportersPanel } from '../public/PageSupportersPanel'
 
 type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
 
@@ -58,6 +59,7 @@ export function PlusPage() {
         { to: '/stades', Icon: MapPinned, label: 'Stades', desc: 'Adresses et itinéraires de la poule' },
         ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),
       ]} />
+      <PageSupportersPanel />
       <div>
         <h3 className="eyebrow mb-2 px-1">Suivre le club</h3>
         <Reseaux />

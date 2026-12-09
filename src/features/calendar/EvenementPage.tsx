@@ -11,6 +11,7 @@ import { EvenementForm } from './EvenementForm'
 import { ConvocationPanel } from '../convocations/ConvocationPanel'
 import { TachesPanel } from '../taches/TachesPanel'
 import { CovoitPanel } from '../covoit/CovoitPanel'
+import { AfficheMatchButton } from '../affiches/AfficheButtons'
 import { Loading, PageHeader, Empty, Initials } from '../../ui/PageHeader'
 
 const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
@@ -76,6 +77,7 @@ export function EvenementPage() {
           <Link to={`/match/${event.id}`} className="flex flex-col gap-3 rounded-3xl bg-rose p-5 shadow-[0_14px_40px_-14px_var(--color-rose)] transition-all duration-200 hover:bg-rose-strong active:scale-[0.99]">
             <Radio size={24} /><span className="display text-xl">Feuille de match</span>
           </Link>
+          <div className="col-span-2"><AfficheMatchButton event={event} /></div>
         </div>
       )}
 

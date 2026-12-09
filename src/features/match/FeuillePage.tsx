@@ -7,6 +7,7 @@ import { score, currentMinute, type Action, type Lineup, type Sheet } from './lo
 import * as api from './api'
 import { PrepareSheet } from './PrepareSheet'
 import { VotePanel } from '../vote/VotePanel'
+import { AfficheResultatButton } from '../affiches/AfficheButtons'
 
 type Step =
   | { t: 'but_nous' } | { t: 'passe'; buteuse: string }
@@ -163,6 +164,7 @@ export function FeuillePage() {
         </section>
       )}
 
+      {sheet.status === 'termine' && <AfficheResultatButton event={ev} actions={actions} names={name} />}
       {sheet.status === 'termine' && (
         <VotePanel eventId={id} lineup={lineup.map((l) => ({ id: l.member_id, name: name.get(l.member_id) ?? '?' }))} />
       )}

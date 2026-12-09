@@ -21,3 +21,10 @@ test('rien pour une joueuse', () => {
   const { container } = render(withSession(<InvitesPanel />, { member: memberOf('joueuse') }))
   expect(container).toBeEmptyDOMElement()
 })
+
+test('QR code du lien d’invitation à scanner', async () => {
+  const userEvent = (await import('@testing-library/user-event')).default
+  render(withSession(<InvitesPanel />, { member: memberOf('coach') }))
+  await userEvent.click((await screen.findAllByRole('button', { name: /QR code/ }))[0])
+  expect(await screen.findByRole('img', { name: 'QR code d’invitation Joueuse' })).toBeInTheDocument()
+})

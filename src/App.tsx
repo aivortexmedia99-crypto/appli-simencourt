@@ -22,6 +22,7 @@ import { PlusPage } from './features/plus/PlusPage'
 import { MembresPage } from './features/members/MembresPage'
 import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 import { StadesPage } from './features/club/StadesPage'
+import { PagePublique } from './features/public/PagePublique'
 
 export { CLUB_NAME }
 
@@ -59,6 +60,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/connexion" element={<Shell><ConnexionPage /></Shell>} />
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
+      <Route path="/club/:slug" element={<Shell><PagePublique /></Shell>} />
       <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
       <Route path="/" element={<AppPage><AccueilPage /></AppPage>} />
       <Route path="/classement" element={<AppPage><ClassementPage /></AppPage>} />
