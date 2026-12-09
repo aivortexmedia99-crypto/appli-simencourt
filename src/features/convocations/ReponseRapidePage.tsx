@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { useParams } from 'react-router'
 import { respondByToken } from './api'
 import { RepondreButtons } from './RepondreButtons'
 import { STATUS_LABELS, type Status } from './format'
@@ -9,14 +9,13 @@ const MESSAGES: Record<string, string> = {
   convocation_introuvable: "Ce lien de réponse n'existe plus. Réponds depuis l'appli.",
 }
 
-/** Réponse en un clic depuis un lien personnel, sans connexion. `?s=presente` répond directement. */
+/** Réponse en un clic depuis un lien personnel, sans connexion. Jamais de réponse automatique à l'ouverture :
+ * les aperçus de liens des messageries ouvrent la page sans que la joueuse ait choisi. */
 export function ReponseRapidePage() {
   const { token = '' } = useParams()
-  const [params] = useSearchParams()
   const [status, setStatus] = useState<Status>('en_attente')
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const auto = useRef(false)
 
   async function choose(s: Status) {
     setError(null); setStatus(s); setDone(false)
@@ -24,11 +23,6 @@ export function ReponseRapidePage() {
       setError(MESSAGES[(e as Error).message] ?? "La réponse n'est pas passée, réessaie.")
     }
   }
-
-  useEffect(() => {
-    const s = params.get('s')
-    if (!auto.current && s && s in STATUS_LABELS) { auto.current = true; choose(s as Status) }
-  }, [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="space-y-4">

@@ -145,10 +145,16 @@ select pg_temp.check((select status::text from convocations where id=(select id 
 update members set phone='0600000000' where display_name='Léa M.';
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.check(not exists(select 1 from information_schema.columns where table_name='members_public' and column_name='phone'), 'members_public sans téléphone');
-select pg_temp.check((select count(*) from members)=0, 'joueuse ne lit pas la table members (téléphones)');
+do $$ begin
+  begin perform phone from members limit 1; raise exception 'ÉCHEC: téléphone lisible par une joueuse';
+  exception when insufficient_privilege then raise notice 'ok - joueuse ne lit pas les téléphones'; end;
+end $$;
 select pg_temp.check((select count(*) from members_public)=4, 'joueuse voit les membres de l''équipe');
+select pg_temp.check((select count(*) from team_phones('10000000-0000-0000-0000-000000000001'))=0, 'joueuse n''obtient aucun téléphone par la fonction');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+select pg_temp.check((select count(*) from members_public)=0, 'étranger ne voit pas les membres (vue sans contournement)');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
-select pg_temp.check((select phone from members where display_name='Léa M.')='0600000000', 'coach voit les téléphones');
+select pg_temp.check((select phone from team_phones('10000000-0000-0000-0000-000000000001') where display_name='Léa M.')='0600000000', 'coach voit les téléphones');
 
 -- 12. les jetons de réponse ne sont lisibles par personne côté appli (sinon on répond pour une autre)
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
@@ -182,3 +188,17 @@ update members set role = 'coach' where display_name = 'Léa M.';
 update members set role = 'joueuse' where display_name = 'Le Coach';
 select pg_temp.as_admin();
 select pg_temp.check((select count(*) from members where role='coach')=1, 'rétrograder un coach quand il en reste un autre');
+
+-- 14. sécurité : la vue members_public respecte les droits de l'utilisateur, fonctions internes hors API
+select pg_temp.as_admin();
+select pg_temp.check((select coalesce(reloptions::text, '') like '%security_invoker=true%' from pg_class where relname='members_public'), 'vue en security_invoker');
+select pg_temp.check(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in ('my_role','is_my_member','event_team','competition_team','can_score')), 'fonctions internes sorties du schéma public');
+-- 15. textes trop longs refusés par la base (Léa est coach depuis le test 13)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  begin insert into events(team_id,kind,starts_at,location) values ('10000000-0000-0000-0000-000000000001','entrainement',now(),repeat('x',300));
+    raise exception 'ÉCHEC: lieu de 300 caractères accepté';
+  exception when check_violation then raise notice 'ok - texte trop long refusé'; end;
+end $$;
+select pg_temp.as_admin();

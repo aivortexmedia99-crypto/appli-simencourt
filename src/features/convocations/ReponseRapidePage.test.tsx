@@ -7,6 +7,8 @@ import * as api from './api'
 vi.mock('./api', () => ({ respondByToken: vi.fn() }))
 const page = () => withSession(<ReponseRapidePage />, { session: false, path: '/r/tok1', route: '/r/:token' })
 
+beforeEach(() => vi.mocked(api.respondByToken).mockReset())
+
 test('réponse sans connexion', async () => {
   vi.mocked(api.respondByToken).mockResolvedValueOnce(undefined)
   render(page())
@@ -20,4 +22,10 @@ test('après le coup d\'envoi', async () => {
   render(page())
   await userEvent.click(screen.getByRole('button', { name: 'Absente' }))
   expect(await screen.findByText('Le match a commencé, préviens le coach.')).toBeInTheDocument()
+})
+
+test('un lien ouvert (ou prévisualisé par une messagerie) ne répond jamais tout seul', async () => {
+  render(withSession(<ReponseRapidePage />, { session: false, path: '/r/tok1?s=presente', route: '/r/:token' }))
+  await new Promise((r) => setTimeout(r, 50))
+  expect(api.respondByToken).not.toHaveBeenCalled()
 })
