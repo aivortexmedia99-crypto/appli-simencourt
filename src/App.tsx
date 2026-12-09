@@ -14,6 +14,10 @@ import { SalonPage } from './features/messages/SalonPage'
 import { ReglagesPage } from './features/reglages/ReglagesPage'
 import { BottomNav } from './BottomNav'
 import { CompoPage } from './features/compo/CompoPage'
+import { CotisationsPage } from './features/cotisations/CotisationsPage'
+import { SondagesPage } from './features/sondages/SondagesPage'
+import { PhotosPage } from './features/photos/PhotosPage'
+import { PlusPage } from './features/plus/PlusPage'
 import { MembresPage } from './features/members/MembresPage'
 import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 
@@ -54,6 +58,10 @@ export function AppRoutes() {
       <Route path="/messages/:channel" element={<Shell><Membres><SalonPage /></Membres></Shell>} />
       <Route path="/reglages" element={<Shell><Membres><ReglagesPage /></Membres></Shell>} />
       <Route path="/compo/:id" element={<Shell><Membres><CompoPage /></Membres></Shell>} />
+      <Route path="/cotisations" element={<Shell><Membres><CotisationsPage /></Membres></Shell>} />
+      <Route path="/sondages" element={<Shell><Membres><SondagesPage /></Membres></Shell>} />
+      <Route path="/photos" element={<Shell><Membres><PhotosPage /></Membres></Shell>} />
+      <Route path="/plus" element={<Shell><Membres><PlusPage /></Membres></Shell>} />
       <Route path="/membres" element={<Shell><Membres><MembresPage /></Membres></Shell>} />
       <Route path="/calendrier" element={<Shell><Membres><CalendrierPage /></Membres></Shell>} />
       <Route path="/evenement/:id" element={<Shell><Membres><EvenementPage /></Membres></Shell>} />

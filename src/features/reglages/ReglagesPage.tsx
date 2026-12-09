@@ -4,6 +4,7 @@ import { signOut } from '../auth/login'
 import { currentPushSupport, isSubscribed, enablePush, disablePush } from '../../lib/push'
 import { CHANNELS, canRead } from '../messages/channels'
 import { getPrefs, savePrefs, type Prefs } from './api'
+import { MaFiche } from '../fiche/MaFiche'
 
 export function ReglagesPage() {
   const { member } = useSession()
@@ -60,6 +61,7 @@ export function ReglagesPage() {
           <p className="text-xs text-white/50">Les convocations, changements d'horaire et rappels arrivent toujours.</p>
         </div>
       )}
+      <MaFiche />
       <button className="w-full rounded-xl bg-white/10 py-3" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>
     </section>
   )

@@ -9,7 +9,7 @@ const items = [
   { to: '/calendrier', label: 'Calendrier', icon: '📅' },
   { to: '/messages', label: 'Messages', icon: '💬' },
   { to: '/classement', label: 'Classement', icon: '🏆' },
-  { to: '/reglages', label: 'Réglages', icon: '⚙️' },
+  { to: '/plus', label: 'Plus', icon: '☰' },
 ]
 
 /** Barre de navigation du bas, avec le nombre de messages non lus. */

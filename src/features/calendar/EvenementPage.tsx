@@ -8,6 +8,7 @@ import { eventTitle } from './format'
 import { EvenementForm } from './EvenementForm'
 import { ConvocationPanel } from '../convocations/ConvocationPanel'
 import { TachesPanel } from '../taches/TachesPanel'
+import { CovoitPanel } from '../covoit/CovoitPanel'
 
 export function EvenementPage() {
   const { id = '' } = useParams()
@@ -43,6 +44,7 @@ export function EvenementPage() {
       )}
       <ConvocationPanel event={event} />
       <TachesPanel eventId={event.id} />
+      {event.kind === 'match' && !event.is_home && <CovoitPanel eventId={event.id} />}
     </div>
   )
 }

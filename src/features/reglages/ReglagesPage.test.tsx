@@ -6,6 +6,7 @@ import * as push from '../../lib/push'
 import * as api from './api'
 
 vi.mock('../../lib/push', () => ({ currentPushSupport: vi.fn(), isSubscribed: vi.fn(), enablePush: vi.fn(), disablePush: vi.fn() }))
+vi.mock('../fiche/MaFiche', () => ({ MaFiche: () => null }))
 vi.mock('./api', () => ({ getPrefs: vi.fn(), savePrefs: vi.fn() }))
 
 beforeEach(() => {
