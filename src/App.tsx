@@ -1,12 +1,16 @@
-import { Routes, Route } from 'react-router'
+import { Routes, Route, Navigate, Link } from 'react-router'
+import { CLUB_NAME } from './lib/club'
+import { useSession } from './features/auth/AuthProvider'
+import { ConnexionPage } from './features/auth/ConnexionPage'
+import { RejoindrePage } from './features/invites/RejoindrePage'
 
-export const CLUB_NAME = 'Simencourt Féminin FC'
+export { CLUB_NAME }
 
 function Shell({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
+    <div className="mx-auto max-w-md px-4 pt-6 pb-24">
       <header className="mb-6 flex items-center gap-3">
-        <img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-full" />
+        <Link to="/"><img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-full" /></Link>
         <h1 className="text-lg font-bold">{CLUB_NAME}</h1>
       </header>
       {children}
@@ -14,15 +18,24 @@ function Shell({ children }: { children?: React.ReactNode }) {
   )
 }
 
+/** Pages réservées aux membres connectés. */
+function Membres({ children }: { children: React.ReactNode }) {
+  const { session, member, loading } = useSession()
+  if (loading) return <p className="text-white/60">Chargement…</p>
+  if (!session) return <Navigate to="/connexion" replace />
+  if (!member) return <p>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</p>
+  return <>{children}</>
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Shell />} />
-      <Route path="/connexion" element={<Shell />} />
-      <Route path="/rejoindre/:token" element={<Shell />} />
+      <Route path="/connexion" element={<Shell><ConnexionPage /></Shell>} />
+      <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
       <Route path="/r/:token" element={<Shell />} />
-      <Route path="/calendrier" element={<Shell />} />
-      <Route path="/evenement/:id" element={<Shell />} />
+      <Route path="/" element={<Shell><Membres>{null}</Membres></Shell>} />
+      <Route path="/calendrier" element={<Shell><Membres>{null}</Membres></Shell>} />
+      <Route path="/evenement/:id" element={<Shell><Membres>{null}</Membres></Shell>} />
     </Routes>
   )
 }
