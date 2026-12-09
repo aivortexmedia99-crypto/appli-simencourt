@@ -16,8 +16,8 @@ Hébergement : Cloudflare Pages · Base de données et comptes : Supabase. Coût
 3. **Cloudflare Pages** : *Create project → Connect to Git*, choisis le dépôt.
    - Build command : `npm run build` · Output : `dist`
    - Variables : `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` (valeurs de l'étape 1).
-4. **Premier accès coach** : ouvre `https://<ton-site>/rejoindre/coach-simencourt`, connecte-toi, indique ton nom.
-   Ce lien ne marche qu'une fois. Ensuite, l'accueil te donne les liens d'invitation à partager sur WhatsApp.
+4. **Premier accès coach** : l'exécution de `seed.sql` affiche un code (`lien_coach`). Ouvre
+   `https://<ton-site>/rejoindre/<ce code>`, connecte-toi, indique ton nom. Ce lien ne marche qu'une fois. Ensuite, l'accueil te donne les liens d'invitation à partager sur WhatsApp.
 
 ## Sur le téléphone
 - **Android (Chrome)** : menu ⋮ → *Installer l'application*.
