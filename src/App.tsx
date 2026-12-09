@@ -9,6 +9,10 @@ import { AccueilPage } from './features/home/AccueilPage'
 import { ClassementPage } from './features/classement/ClassementPage'
 import { FeuillePage } from './features/match/FeuillePage'
 import { StatsPage } from './features/stats/StatsPage'
+import { MessagesPage } from './features/messages/MessagesPage'
+import { SalonPage } from './features/messages/SalonPage'
+import { ReglagesPage } from './features/reglages/ReglagesPage'
+import { BottomNav } from './BottomNav'
 import { MembresPage } from './features/members/MembresPage'
 import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 
@@ -32,7 +36,7 @@ function Membres({ children }: { children: React.ReactNode }) {
   if (loading) return <p className="text-white/60">Chargement…</p>
   if (!session) return <Navigate to="/connexion" replace />
   if (!member) return <p>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</p>
-  return <>{children}</>
+  return <>{children}<BottomNav /></>
 }
 
 export function AppRoutes() {
@@ -45,6 +49,9 @@ export function AppRoutes() {
       <Route path="/classement" element={<Shell><Membres><ClassementPage /></Membres></Shell>} />
       <Route path="/match/:id" element={<Shell><Membres><FeuillePage /></Membres></Shell>} />
       <Route path="/stats" element={<Shell><Membres><StatsPage /></Membres></Shell>} />
+      <Route path="/messages" element={<Shell><Membres><MessagesPage /></Membres></Shell>} />
+      <Route path="/messages/:channel" element={<Shell><Membres><SalonPage /></Membres></Shell>} />
+      <Route path="/reglages" element={<Shell><Membres><ReglagesPage /></Membres></Shell>} />
       <Route path="/membres" element={<Shell><Membres><MembresPage /></Membres></Shell>} />
       <Route path="/calendrier" element={<Shell><Membres><CalendrierPage /></Membres></Shell>} />
       <Route path="/evenement/:id" element={<Shell><Membres><EvenementPage /></Membres></Shell>} />

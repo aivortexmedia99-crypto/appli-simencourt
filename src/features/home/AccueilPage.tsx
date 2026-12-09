@@ -7,15 +7,18 @@ import { formatKickoff, formatTime } from '../../lib/dates'
 import { ConvocationPanel } from '../convocations/ConvocationPanel'
 import { InvitesPanel } from '../invites/InvitesPanel'
 import { getCompetition, getClassement } from '../classement/api'
+import { listMessages, type Msg } from '../messages/api'
 
 export function AccueilPage() {
   const { member } = useSession()
   const [next, setNext] = useState<Event | null | undefined>(undefined)
   const [rang, setRang] = useState<string | null>(null)
+  const [annonce, setAnnonce] = useState<Msg | null>(null)
 
   useEffect(() => {
     if (!member) return
     listUpcoming(member.team_id).then((ev) => setNext(ev[0] ?? null))
+    listMessages(member.team_id, 'annonces').then((m) => setAnnonce(m[m.length - 1] ?? null)).catch(() => {})
     getCompetition(member.team_id).then(async (c) => {
       if (!c) return
       const t = await getClassement(c.id)
@@ -42,6 +45,13 @@ export function AccueilPage() {
           </>
         )}
       </section>
+
+      {annonce && (
+        <Link to="/messages/annonces" className="block rounded-2xl bg-navy-light p-4">
+          <p className="text-sm uppercase tracking-wide text-rose">📢 Dernière annonce</p>
+          <p className="mt-1 line-clamp-3 whitespace-pre-wrap">{annonce.body}</p>
+        </Link>
+      )}
 
       <Link to="/classement" className="block rounded-2xl bg-navy-light p-4">
         <p className="font-semibold">Classement</p>

@@ -11,6 +11,7 @@ vi.mock('../classement/api', () => ({
   getClassement: vi.fn(async () => [
     { rang: 1, name: 'A', is_us: false, pts: 13 }, { rang: 6, name: 'SFFC', is_us: true, pts: 2 }, { rang: 9, name: 'Z', is_us: false, pts: 0 }]),
 }))
+vi.mock('../messages/api', () => ({ listMessages: vi.fn(async () => [{ id: 'a1', body: 'Entraînement annulé ce soir', created_at: '2026-12-09T17:00:00Z', reactions: [] }]) }))
 vi.mock('../invites/InvitesPanel', () => ({ InvitesPanel: () => <div>INVITES</div> }))
 
 test('prochain événement, réponse compacte et emplacement classement', async () => {
@@ -20,6 +21,7 @@ test('prochain événement, réponse compacte et emplacement classement', async 
   expect(screen.getByText('PANEL compact')).toBeInTheDocument()
   expect(screen.getByText('Classement')).toBeInTheDocument()
   expect(await screen.findByText('6e sur 3 · 2 pts')).toBeInTheDocument()
+  expect(await screen.findByText('Entraînement annulé ce soir')).toBeInTheDocument()
 })
 
 test('aucun événement', async () => {
