@@ -11,3 +11,10 @@ export async function savePrefs(memberId: string, p: Prefs): Promise<void> {
   const { error } = await supabase.from('member_prefs').upsert({ member_id: memberId, ...p })
   if (error) throw new Error(error.message)
 }
+
+/** Jeton secret personnel pour l'abonnement à l'agenda (créé au premier appel). */
+export async function monJetonAgenda(): Promise<string> {
+  const { data, error } = await supabase.rpc('mon_jeton_agenda')
+  if (error) throw new Error(error.message)
+  return data as string
+}

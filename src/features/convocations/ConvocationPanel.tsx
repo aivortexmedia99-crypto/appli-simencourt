@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { BellRing } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
 import type { Event } from '../calendar/api'
-import { listTeamMembers, listConvocations, convoquer, subscribeConvocations, respondMine, type TeamMember, type Convocation } from './api'
+import { listTeamMembers, listConvocations, convoquer, subscribeConvocations, respondMine, relancerNonReponses, type TeamMember, type Convocation } from './api'
 import { buildWhatsappConvocation, countLabel, countStatuses, STATUS_LABELS, type Status } from './format'
 import { RepondreButtons } from './RepondreButtons'
 
@@ -40,6 +41,7 @@ export function ConvocationPanel({ event, compact = false }: { event: Event; com
   const [convs, setConvs] = useState<Convocation[] | null>(null)
   const [picked, setPicked] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [relance, setRelance] = useState<string | null>(null)
   const isCoach = !!member && can(member.role, 'convoquer')
 
   const reload = useCallback(() => { listConvocations(event.id).then(setConvs) }, [event.id])
@@ -57,6 +59,17 @@ export function ConvocationPanel({ event, compact = false }: { event: Event; com
   return (
     <section className="space-y-4">
       {convs && <Tally counts={countStatuses(convs)} />}
+
+      {!compact && isCoach && convs && (() => {
+        const n = convs.filter((c) => c.status === 'en_attente').length
+        if (relance) return <p role="status" className="rounded-2xl bg-win/15 p-3 text-sm text-win ring-1 ring-inset ring-win/30">{relance}</p>
+        return n > 0 && (
+          <button type="button" className="btn-ghost w-full" onClick={async () => {
+            try { const k = await relancerNonReponses(event.id); setRelance(`Relance envoyée à ${k} personne${k > 1 ? 's' : ''}`) }
+            catch { setRelance(null); setError("La relance n'est pas partie, réessaie.") }
+          }}><BellRing size={17} />Relancer les {n} sans réponse</button>
+        )
+      })()}
 
       {mine && can(member.role, 'repondre_convocation') && (
         <div className="space-y-2">

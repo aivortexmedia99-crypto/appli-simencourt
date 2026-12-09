@@ -56,7 +56,7 @@ export function EvenementPage() {
             {event.kind === 'match' && <p className="mt-2 flex gap-2"><span className="chip">{event.is_home ? 'Domicile' : 'Extérieur'}</span><span className="chip">Football {event.format === 'a8' ? 'à 8' : 'à 11'}</span></p>}
           </div>
           <ul className="space-y-2 text-[15px] text-white/85">
-            <li className="flex items-center gap-2.5"><CalendarDays size={17} className="text-rose" />{formatKickoff(event.starts_at)}</li>
+            <li className="flex items-center gap-2.5"><CalendarDays size={17} className="text-rose" />{formatKickoff(event.starts_at)}{event.ends_at ? ` – ${formatTime(event.ends_at)}` : ''}</li>
             {event.meet_at && <li className="flex items-center gap-2.5"><Clock size={17} className="text-rose" />RDV {formatTime(event.meet_at)}</li>}
             {lieu && <li className="flex items-start gap-2.5"><MapPin size={17} className="mt-0.5 shrink-0 text-rose" />{lieu}</li>}
           </ul>

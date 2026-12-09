@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, Dumbbell, MapPin, Plus } from 'lucide-react'
+import { ChevronRight, Dumbbell, MapPin, Plus, Repeat } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
 import { formatKickoff, formatTime } from '../../lib/dates'
 import { listUpcoming, type Event } from './api'
 import { eventTitle } from './format'
 import { EvenementForm } from './EvenementForm'
+import { SerieForm } from './SerieForm'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 
 const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
@@ -28,6 +29,8 @@ export function CalendrierPage() {
   const { member } = useSession()
   const [events, setEvents] = useState<Event[] | null>(null)
   const [adding, setAdding] = useState(false)
+  const [serie, setSerie] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
 
   const load = useCallback(() => {
     if (member) listUpcoming(member.team_id).then((ev) => setEvents([...ev].sort((a, b) => a.starts_at.localeCompare(b.starts_at))))
@@ -37,9 +40,14 @@ export function CalendrierPage() {
   if (!member) return null
   return (
     <section>
-      <PageHeader title="Agenda" kicker="Matchs et entraînements" action={can(member.role, 'gerer_evenements') && !adding && (
-        <button className="btn-primary btn-sm" onClick={() => setAdding(true)}><Plus size={16} strokeWidth={2.5} />Ajouter</button>
+      <PageHeader title="Agenda" kicker="Matchs et entraînements" action={can(member.role, 'gerer_evenements') && !adding && !serie && (
+        <span className="flex gap-2">
+          <button className="btn-ghost btn-sm" onClick={() => setSerie(true)}><Repeat size={15} />Série</button>
+          <button className="btn-primary btn-sm" onClick={() => setAdding(true)}><Plus size={16} strokeWidth={2.5} />Ajouter</button>
+        </span>
       )} />
+      {serie && <div className="card mb-6"><SerieForm teamId={member.team_id} onCancel={() => setSerie(false)} onDone={(n) => { setSerie(false); setInfo(`${n} entraînements ajoutés`); load() }} /></div>}
+      {info && <p role="status" className="mb-4 rounded-2xl bg-win/15 p-3 text-sm text-win ring-1 ring-inset ring-win/30">{info}</p>}
       {adding && <div className="card mb-6"><EvenementForm teamId={member.team_id} onCancel={() => setAdding(false)} onSaved={() => { setAdding(false); load() }} /></div>}
       {events === null ? <Loading /> : events.length === 0 ? (
         <Empty>Rien de prévu pour l'instant.</Empty>
@@ -62,7 +70,7 @@ export function CalendrierPage() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2 text-xs font-semibold text-mist">
-                            <span aria-hidden>{formatTime(e.starts_at)}</span>
+                            <span aria-hidden>{formatTime(e.starts_at)}{e.ends_at ? ` – ${formatTime(e.ends_at)}` : ''}</span>
                             {e.competition && <span className="text-rose">· {COMPET[e.competition]}</span>}
                             {!match && <Dumbbell size={13} aria-hidden />}
                           </span>

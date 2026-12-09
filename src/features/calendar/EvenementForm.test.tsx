@@ -53,3 +53,23 @@ test('lieu rempli tout seul avec le stade de l’adversaire ou le nôtre', async
   await userEvent.click(screen.getByRole('button', { name: 'Extérieur' }))
   expect(screen.getByLabelText('Lieu')).toHaveValue('Salle des sports')
 })
+
+test('entraînement avec heure de fin', async () => {
+  setup()
+  await userEvent.click(screen.getByRole('button', { name: 'Entraînement' }))
+  await userEvent.type(screen.getByLabelText('Date'), '2026-12-11')
+  await userEvent.type(screen.getByLabelText('Heure'), '19:00')
+  await userEvent.type(screen.getByLabelText('Heure de fin'), '20:30')
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(api.saveEvent).toHaveBeenCalledWith(expect.objectContaining({ starts_at: '2026-12-11T18:00:00.000Z', ends_at: '2026-12-11T19:30:00.000Z' }))
+})
+
+test('heure de fin avant le début refusée', async () => {
+  setup()
+  await userEvent.click(screen.getByRole('button', { name: 'Entraînement' }))
+  await userEvent.type(screen.getByLabelText('Date'), '2026-12-11')
+  await userEvent.type(screen.getByLabelText('Heure'), '19:00')
+  await userEvent.type(screen.getByLabelText('Heure de fin'), '18:00')
+  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  expect(screen.getByText("L'heure de fin doit être après le début")).toBeInTheDocument()
+})

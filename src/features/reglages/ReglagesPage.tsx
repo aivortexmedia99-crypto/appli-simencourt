@@ -7,6 +7,8 @@ import { currentPushSupport, isSubscribed, enablePush, disablePush } from '../..
 import { CHANNELS, canRead } from '../messages/channels'
 import { getPrefs, savePrefs, type Prefs } from './api'
 import { MaFiche } from '../fiche/MaFiche'
+import { AbsencesPanel } from '../absences/AbsencesPanel'
+import { AgendaTelephone } from './AgendaTelephone'
 
 export function ReglagesPage() {
   const { member } = useSession()
@@ -63,6 +65,8 @@ export function ReglagesPage() {
           <p className="text-xs text-mist">Les convocations, changements d'horaire et rappels arrivent toujours.</p>
         </div>
       )}
+      <AbsencesPanel />
+      <AgendaTelephone />
       <MaFiche />
       <button className="btn-ghost w-full text-mist hover:text-white" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>
     </section>

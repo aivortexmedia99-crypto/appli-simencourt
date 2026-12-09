@@ -41,3 +41,10 @@ export function subscribeConvocations(eventId: string, cb: () => void): () => vo
     .subscribe()
   return () => { supabase.removeChannel(ch) }
 }
+
+/** Coach : notifie toutes les personnes convoquées qui n'ont pas répondu. Renvoie le nombre relancé. */
+export async function relancerNonReponses(eventId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('relancer_non_reponses', { p_event: eventId })
+  if (error) throw new Error(error.message)
+  return data as number
+}

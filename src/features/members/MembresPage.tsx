@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { InvitesPanel } from '../invites/InvitesPanel'
+import { listAbsencesEquipe, type Absence } from '../absences/api'
+import { absenceLabel } from '../absences/format'
 import { Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { can, ROLE_LABELS, type Role } from '../../lib/roles'
 import { listMembers, setRole, removeMember, type Membre } from './api'
@@ -16,13 +18,17 @@ export function MembresPage() {
   const [error, setError] = useState<string | null>(null)
   const [fiches, setFiches] = useState<Map<string, FichePublique>>(new Map())
   const [urgences, setUrgences] = useState<Map<string, string>>(new Map())
+  const [absences, setAbsences] = useState<Absence[]>([])
   const isCoach = !!member && can(member.role, 'inviter')
 
   useEffect(() => {
     if (!member) return
     listMembers(member.team_id).then(setList)
     listFiches().then(setFiches).catch(() => {})
-    if (member.role === 'coach') listUrgences().then(setUrgences).catch(() => {})
+    if (member.role === 'coach') {
+      listUrgences().then(setUrgences).catch(() => {})
+      listAbsencesEquipe(member.team_id).then(setAbsences).catch(() => {})
+    }
   }, [member])
   if (!member) return null
 
@@ -69,6 +75,9 @@ export function MembresPage() {
                       <span className="block truncate font-medium">{m.display_name}</span>
                       {f?.poste && <span className="block truncate text-xs text-mist">{f.poste}</span>}
                       {urgences.get(m.id) && <span className="block truncate text-xs text-mist">🚑 {urgences.get(m.id)}</span>}
+                      {absences.filter((a) => a.member_id === m.id).map((a) => (
+                        <span key={a.id} className="mt-1 mr-1 inline-block rounded-full bg-draw/15 px-2 py-0.5 text-[11px] font-semibold text-draw ring-1 ring-inset ring-draw/30">{absenceLabel(a)}</span>
+                      ))}
                       {isCoach && (
                         <select aria-label={`Rôle de ${m.display_name}`} value={m.role}
                           onChange={(e) => changeRole(m, e.target.value as Role)}

@@ -6,7 +6,7 @@ import { ConvocationPanel } from './ConvocationPanel'
 import * as api from './api'
 
 vi.mock('./api', () => ({
-  listTeamMembers: vi.fn(), listConvocations: vi.fn(), convoquer: vi.fn(), subscribeConvocations: vi.fn(), respondMine: vi.fn(),
+  listTeamMembers: vi.fn(), listConvocations: vi.fn(), convoquer: vi.fn(), subscribeConvocations: vi.fn(), respondMine: vi.fn(), relancerNonReponses: vi.fn(async () => 2),
 }))
 
 const members = [
@@ -59,4 +59,19 @@ test('une joueuse convoquée répond, un parent ne voit pas de boutons', async (
   render(withSession(<ConvocationPanel event={makeEvent()} />, { member: memberOf('parent') }))
   await screen.findByText(/sans réponse/)
   expect(screen.queryByRole('button', { name: 'Présente' })).not.toBeInTheDocument()
+})
+
+test('le coach relance en un bouton celles qui n’ont pas répondu', async () => {
+  vi.mocked(api.listConvocations).mockResolvedValue([conv('j1', 'en_attente'), conv('j2', 'en_attente'), conv('ar', 'presente')] as any)
+  render(withSession(<ConvocationPanel event={makeEvent()} />, { member: memberOf('coach') }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Relancer les 2 sans réponse' }))
+  expect(api.relancerNonReponses).toHaveBeenCalledWith('e1')
+  expect(await screen.findByText('Relance envoyée à 2 personnes')).toBeInTheDocument()
+})
+
+test('pas de bouton de relance pour une joueuse', async () => {
+  vi.mocked(api.listConvocations).mockResolvedValue([conv('j2', 'en_attente')] as any)
+  render(withSession(<ConvocationPanel event={makeEvent()} />, { member: memberOf('joueuse', { id: 'j1' }) }))
+  await screen.findByText(/sans réponse/)
+  expect(screen.queryByRole('button', { name: /Relancer/ })).not.toBeInTheDocument()
 })

@@ -4,6 +4,7 @@ import { withSession, memberOf } from '../../test/session'
 import { MembresPage } from './MembresPage'
 import * as api from './api'
 
+vi.mock('../absences/api', () => ({ listAbsencesEquipe: vi.fn(async () => [{ id: 'x', member_id: 'j1', starts_on: '2026-12-01', ends_on: '2026-12-20', motif: 'blessure', note: null }]) }))
 vi.mock('../invites/InvitesPanel', () => ({ InvitesPanel: () => null }))
 vi.mock('../fiche/api', () => ({
   listFiches: vi.fn(async () => new Map([['j1', { member_id: 'j1', poste: 'Gardienne', numero: 1 }]])),
@@ -54,4 +55,9 @@ test('fiche : numéro et poste pour tous, contact d\'urgence pour le coach', asy
   expect(screen.getByRole('img', { name: 'Numéro 1' })).toBeInTheDocument()
   expect(screen.getByText('Gardienne')).toBeInTheDocument()
   expect(screen.getByText('🚑 Maman · 0600000000')).toBeInTheDocument()
+})
+
+test('le coach voit les absences longues des joueuses', async () => {
+  render(withSession(<MembresPage />, { member: memberOf('coach') }))
+  expect(await screen.findByText('Blessure · du 01/12 au 20/12')).toBeInTheDocument()
 })
