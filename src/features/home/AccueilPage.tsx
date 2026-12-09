@@ -6,13 +6,22 @@ import { eventTitle } from '../calendar/format'
 import { formatKickoff, formatTime } from '../../lib/dates'
 import { ConvocationPanel } from '../convocations/ConvocationPanel'
 import { InvitesPanel } from '../invites/InvitesPanel'
+import { getCompetition, getClassement } from '../classement/api'
 
 export function AccueilPage() {
   const { member } = useSession()
   const [next, setNext] = useState<Event | null | undefined>(undefined)
+  const [rang, setRang] = useState<string | null>(null)
 
   useEffect(() => {
-    if (member) listUpcoming(member.team_id).then((ev) => setNext(ev[0] ?? null))
+    if (!member) return
+    listUpcoming(member.team_id).then((ev) => setNext(ev[0] ?? null))
+    getCompetition(member.team_id).then(async (c) => {
+      if (!c) return
+      const t = await getClassement(c.id)
+      const us = t.find((l) => l.is_us)
+      if (us) setRang(`${us.rang}${us.rang === 1 ? 're' : 'e'} sur ${t.length} · ${us.pts} pts`)
+    }).catch(() => {})
   }, [member])
 
   if (!member) return null
@@ -34,10 +43,11 @@ export function AccueilPage() {
         )}
       </section>
 
-      <section className="rounded-2xl bg-navy-light p-4">
+      <Link to="/classement" className="block rounded-2xl bg-navy-light p-4">
         <p className="font-semibold">Classement</p>
-        <p className="text-sm text-white/60">Le classement de la poule du District Artois arrive bientôt.</p>
-      </section>
+        <p className="text-lg font-bold text-rose">{rang ?? '…'}</p>
+        <p className="text-sm text-white/60">Voir la poule et les résultats</p>
+      </Link>
 
       <div className="grid grid-cols-2 gap-3">
         <Link to="/calendrier" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Calendrier</Link>
