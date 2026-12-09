@@ -49,8 +49,9 @@ export function AccueilPage() {
         <p className="text-sm text-white/60">Voir la poule et les résultats</p>
       </Link>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <Link to="/calendrier" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Calendrier</Link>
+        <Link to="/stats" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Stats</Link>
         <Link to="/membres" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Membres</Link>
       </div>
       <InvitesPanel />

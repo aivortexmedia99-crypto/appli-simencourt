@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
 import { formatKickoff, formatTime } from '../../lib/dates'
@@ -31,6 +31,9 @@ export function EvenementPage() {
           : <p>{event.location}</p>)}
         {event.kind === 'match' && <p className="text-sm text-white/60">Football {event.format === 'a8' ? 'à 8' : 'à 11'}</p>}
       </section>
+      {event.kind === 'match' && (
+        <Link to={`/match/${event.id}`} className="block rounded-xl bg-rose py-3 text-center font-semibold">⚽ Feuille de match en direct</Link>
+      )}
       {member && can(member.role, 'gerer_evenements') && (
         <button className="rounded-xl bg-white/10 px-4 py-2 text-sm" onClick={() => setEditing(true)}>Modifier</button>
       )}

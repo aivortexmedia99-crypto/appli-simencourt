@@ -7,6 +7,8 @@ import { CalendrierPage } from './features/calendar/CalendrierPage'
 import { EvenementPage } from './features/calendar/EvenementPage'
 import { AccueilPage } from './features/home/AccueilPage'
 import { ClassementPage } from './features/classement/ClassementPage'
+import { FeuillePage } from './features/match/FeuillePage'
+import { StatsPage } from './features/stats/StatsPage'
 import { MembresPage } from './features/members/MembresPage'
 import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 
@@ -41,6 +43,8 @@ export function AppRoutes() {
       <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
       <Route path="/" element={<Shell><Membres><AccueilPage /></Membres></Shell>} />
       <Route path="/classement" element={<Shell><Membres><ClassementPage /></Membres></Shell>} />
+      <Route path="/match/:id" element={<Shell><Membres><FeuillePage /></Membres></Shell>} />
+      <Route path="/stats" element={<Shell><Membres><StatsPage /></Membres></Shell>} />
       <Route path="/membres" element={<Shell><Membres><MembresPage /></Membres></Shell>} />
       <Route path="/calendrier" element={<Shell><Membres><CalendrierPage /></Membres></Shell>} />
       <Route path="/evenement/:id" element={<Shell><Membres><EvenementPage /></Membres></Shell>} />
