@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #1B2A4A;
+  --color-navy-light: #26385F;
+  --color-rose: #E0457B;
+}
+
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100dvh; }
