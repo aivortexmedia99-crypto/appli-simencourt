@@ -1,13 +1,14 @@
 -- Étape 1 : équipe, membres, invitations, calendrier, convocations.
 -- Toutes les règles d'accès sont ici (RLS + fonctions security definer).
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto;  -- sur Supabase : schéma extensions
 
 create type member_role as enum ('coach', 'arbitre', 'joueuse', 'parent');
 create type event_kind as enum ('match', 'entrainement');
 create type convocation_status as enum ('en_attente', 'presente', 'absente', 'incertaine');
 
-create or replace function random_token() returns text language sql volatile as
+create or replace function random_token() returns text language sql volatile
+set search_path = public, extensions as
 $$ select translate(encode(gen_random_bytes(18), 'base64'), '+/', '-_') $$;
 
 create table teams (
