@@ -5,6 +5,7 @@ import { Empty, Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { formatKickoff } from '../../lib/dates'
 import { getCompetition, getClassement, listMatches, saveScore, type Competition, type Ligne, type Match, type Forfait } from './api'
 
+const PLIE = 6
 const dateFr = (d: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d + 'T12:00:00'))
 
 function ScoreForm({ m, onDone }: { m: Match; onDone: () => void }) {
@@ -47,6 +48,8 @@ export function ClassementPage() {
   const [table, setTable] = useState<Ligne[]>([])
   const [matches, setMatches] = useState<Match[]>([])
   const [editing, setEditing] = useState<string | null>(null)
+  const [allVenir, setAllVenir] = useState(false)
+  const [allJoues, setAllJoues] = useState(false)
   const isCoach = !!member && can(member.role, 'gerer_evenements')
 
   const load = useCallback(async (c: Competition) => {
@@ -78,7 +81,7 @@ export function ClassementPage() {
     return (
       <li className="px-4 py-3.5">
         <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-mist">{m.starts_at ? formatKickoff(m.starts_at) : `J${m.journee}`}</span>
+          <span className="font-medium text-mist">{m.starts_at ? formatKickoff(m.starts_at) : 'Date à fixer'}</span>
           {isCoach && (
             <button aria-label={`Saisir le score ${m.home} - ${m.away}`} className="font-semibold text-rose hover:underline" onClick={() => setEditing(editing === m.id ? null : m.id)}>
               {joue ? 'Modifier' : 'Saisir'}
@@ -135,11 +138,13 @@ export function ClassementPage() {
       )}
       <section><h3 className="display mb-3 px-1 text-2xl">À venir</h3>
         {aVenir.length === 0 ? <Empty>Aucun match prévu.</Empty> :
-          <ul className="list-group">{aVenir.map((m) => <MatchRow key={m.id} m={m} />)}</ul>}
+          <><ul className="list-group">{(allVenir ? aVenir : aVenir.slice(0, PLIE)).map((m) => <MatchRow key={m.id} m={m} />)}</ul>
+          {!allVenir && aVenir.length > PLIE && <button className="btn-ghost mt-3 w-full" onClick={() => setAllVenir(true)}>Voir les {aVenir.length} matchs à venir</button>}</>}
       </section>
       <section><h3 className="display mb-3 px-1 text-2xl">Résultats</h3>
         {joues.length === 0 ? <Empty>Aucun résultat saisi depuis la base FFF.</Empty> :
-          <ul className="list-group">{joues.map((m) => <MatchRow key={m.id} m={m} />)}</ul>}
+          <><ul className="list-group">{(allJoues ? joues : joues.slice(0, PLIE)).map((m) => <MatchRow key={m.id} m={m} />)}</ul>
+          {!allJoues && joues.length > PLIE && <button className="btn-ghost mt-3 w-full" onClick={() => setAllJoues(true)}>Voir les {joues.length} résultats</button>}</>}
       </section>
     </div>
   )

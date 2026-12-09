@@ -61,3 +61,16 @@ select pg_temp.check((select home_score from comp_matches where journee=5)=1, 'c
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
 select pg_temp.check((select count(*) from classement('30000000-0000-0000-0000-000000000001'))=0, 'étranger ne voit pas le classement');
 select pg_temp.as_admin();
+
+-- 7. base FFF datée : un match joué avant la base est déjà compté dedans, on ne le recompte pas
+select pg_temp.as_admin();
+update competitions set base_date = (now() - interval '10 days')::date where id='30000000-0000-0000-0000-000000000001';
+select pg_temp.check((select pts from classement('30000000-0000-0000-0000-000000000001') where name='Delta')=0, 'avant : Delta 0 pt');
+insert into comp_matches(competition_id,journee,starts_at,home_id,away_id,home_score,away_score) values
+ ('30000000-0000-0000-0000-000000000001',1,now()-interval '30 days','40000000-0000-0000-0000-00000000000d','40000000-0000-0000-0000-00000000000c',5,0);
+select pg_temp.check((select pts from classement('30000000-0000-0000-0000-000000000001') where name='Delta')=0, 'match antérieur à la base non recompté');
+select pg_temp.check((select pts from classement('30000000-0000-0000-0000-000000000001') where name='Nous')=5, 'match postérieur à la base toujours compté');
+-- un match reporté sans date mais avec score est compté
+insert into comp_matches(competition_id,journee,starts_at,home_id,away_id,home_score,away_score) values
+ ('30000000-0000-0000-0000-000000000001',9,null,'40000000-0000-0000-0000-00000000000d','40000000-0000-0000-0000-00000000000c',1,0);
+select pg_temp.check((select pts from classement('30000000-0000-0000-0000-000000000001') where name='Delta')=3, 'match sans date mais joué compté');

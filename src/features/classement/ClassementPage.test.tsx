@@ -50,3 +50,21 @@ test('aucun championnat configuré', async () => {
   render(withSession(<ClassementPage />, { member: memberOf('joueuse') }))
   expect(await screen.findByText("Le championnat n'est pas encore configuré.")).toBeInTheDocument()
 })
+
+test('match reporté sans date : « Date à fixer »', async () => {
+  vi.mocked(api.listMatches).mockResolvedValue([
+    { id: 'r1', journee: null, starts_at: null, home: 'SFFC', away: 'HESDIGNEUL US', home_score: null, away_score: null, forfait: null },
+  ])
+  render(withSession(<ClassementPage />, { member: memberOf('joueuse') }))
+  expect(await screen.findByText('Date à fixer')).toBeInTheDocument()
+})
+
+test('longues listes repliées : 6 matchs puis « Voir tout »', async () => {
+  vi.mocked(api.listMatches).mockResolvedValue(Array.from({ length: 9 }, (_, i) => (
+    { id: 'p' + i, journee: i, starts_at: `2026-10-0${i + 1}T09:00:00Z`, home: 'SFFC', away: 'X' + i, home_score: 1, away_score: 0, forfait: null })))
+  render(withSession(<ClassementPage />, { member: memberOf('joueuse') }))
+  expect(await screen.findByText('X8')).toBeInTheDocument()
+  expect(screen.queryByText('X0')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /Voir les 9 résultats/ }))
+  expect(screen.getByText('X0')).toBeInTheDocument()
+})
