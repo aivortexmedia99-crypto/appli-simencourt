@@ -39,7 +39,10 @@ export function AccueilPage() {
         <p className="text-sm text-white/60">Le classement de la poule du District Artois arrive bientôt.</p>
       </section>
 
-      <Link to="/calendrier" className="block rounded-2xl bg-white/10 p-4 text-center font-semibold">Voir tout le calendrier</Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link to="/calendrier" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Calendrier</Link>
+        <Link to="/membres" className="rounded-2xl bg-white/10 p-4 text-center font-semibold">Membres</Link>
+      </div>
       <InvitesPanel />
     </div>
   )

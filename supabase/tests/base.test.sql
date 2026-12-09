@@ -157,3 +157,28 @@ do $$ begin
   exception when insufficient_privilege then raise notice 'ok - jetons de réponse illisibles'; end;
 end $$;
 select pg_temp.check((select count(*) from (select id, status from convocations) x)=4, 'joueuse lit les statuts de l''équipe');
+
+-- 13. gestion des rôles par le coach
+select pg_temp.as_admin();
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+update members set role = 'arbitre' where display_name = 'Chloé D.';
+select pg_temp.as_admin();
+select pg_temp.check((select role::text from members where display_name='Chloé D.')='arbitre', 'coach change le rôle d''un membre');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+update members set role = 'coach' where display_name = 'Léa M.';
+select pg_temp.as_admin();
+select pg_temp.check((select role::text from members where display_name='Léa M.')='joueuse', 'une joueuse ne peut pas se promouvoir coach');
+-- le dernier coach ne peut pas se rétrograder ni être retiré
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+do $$ begin
+  begin update members set role = 'joueuse' where display_name = 'Le Coach'; raise exception 'pas_d_erreur';
+  exception when others then if sqlerrm <> 'dernier_coach' then raise exception 'ÉCHEC: rétrograder dernier coach → %', sqlerrm; end if; end;
+  begin delete from members where display_name = 'Le Coach'; raise exception 'pas_d_erreur';
+  exception when others then if sqlerrm <> 'dernier_coach' then raise exception 'ÉCHEC: retirer dernier coach → %', sqlerrm; end if; end;
+  raise notice 'ok - le dernier coach est protégé';
+end $$;
+-- avec deux coachs, on peut en rétrograder un
+update members set role = 'coach' where display_name = 'Léa M.';
+update members set role = 'joueuse' where display_name = 'Le Coach';
+select pg_temp.as_admin();
+select pg_temp.check((select count(*) from members where role='coach')=1, 'rétrograder un coach quand il en reste un autre');

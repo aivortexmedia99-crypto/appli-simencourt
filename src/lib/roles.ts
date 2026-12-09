@@ -15,5 +15,5 @@ export function can(role: Role, action: Action): boolean {
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
-  coach: 'Coach', arbitre: 'Arbitre', joueuse: 'Joueuse', parent: 'Parent',
+  coach: 'Coach / Dirigeant', arbitre: 'Arbitre', joueuse: 'Joueuse', parent: 'Parent',
 }
