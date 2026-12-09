@@ -26,10 +26,10 @@ export function ReponseRapidePage() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-bold">Ta réponse à la convocation</h2>
+      <h2 className="display text-center text-3xl">Ta réponse à la convocation</h2>
       <RepondreButtons status={status} onChoose={choose} />
-      {done && status !== 'en_attente' && <p className="rounded-xl bg-emerald-600/30 p-3">Réponse enregistrée : {STATUS_LABELS[status]}</p>}
-      {error && <p role="alert" className="rounded-xl bg-rose/20 p-3">{error}</p>}
+      {done && status !== 'en_attente' && <p className="rounded-2xl bg-win/15 p-4 text-win ring-1 ring-inset ring-win/30">Réponse enregistrée : {STATUS_LABELS[status]}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-rose/15 p-4 ring-1 ring-inset ring-rose/30">{error}</p>}
     </section>
   )
 }

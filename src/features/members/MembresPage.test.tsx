@@ -4,6 +4,7 @@ import { withSession, memberOf } from '../../test/session'
 import { MembresPage } from './MembresPage'
 import * as api from './api'
 
+vi.mock('../invites/InvitesPanel', () => ({ InvitesPanel: () => null }))
 vi.mock('../fiche/api', () => ({
   listFiches: vi.fn(async () => new Map([['j1', { member_id: 'j1', poste: 'Gardienne', numero: 1 }]])),
   listUrgences: vi.fn(async () => new Map([['j1', 'Maman · 0600000000']])),
@@ -41,14 +42,16 @@ test('le coach retire un membre après confirmation', async () => {
 
 test('une joueuse voit la liste sans pouvoir modifier', async () => {
   render(withSession(<MembresPage />, { member: memberOf('joueuse') }))
-  expect(await screen.findByText('#1 Léa M.')).toBeInTheDocument()
+  expect(await screen.findByText('Léa M.')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Numéro 1' })).toBeInTheDocument()
   expect(screen.getByText('Coach / Dirigeant')).toBeInTheDocument()
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 })
 
 test('fiche : numéro et poste pour tous, contact d\'urgence pour le coach', async () => {
   render(withSession(<MembresPage />, { member: memberOf('coach') }))
-  expect(await screen.findByText('#1 Léa M.')).toBeInTheDocument()
+  expect(await screen.findByText('Léa M.')).toBeInTheDocument()
+  expect(screen.getByRole('img', { name: 'Numéro 1' })).toBeInTheDocument()
   expect(screen.getByText('Gardienne')).toBeInTheDocument()
   expect(screen.getByText('🚑 Maman · 0600000000')).toBeInTheDocument()
 })

@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
+import { CalendarDays, House, MessageCircle, Trophy, Users } from 'lucide-react'
 import { useSession } from './features/auth/AuthProvider'
 import { unreadCounts } from './features/messages/api'
 import { canRead, CHANNELS } from './features/messages/channels'
 
 const items = [
-  { to: '/', label: 'Accueil', icon: '🏠' },
-  { to: '/calendrier', label: 'Calendrier', icon: '📅' },
-  { to: '/messages', label: 'Messages', icon: '💬' },
-  { to: '/classement', label: 'Classement', icon: '🏆' },
-  { to: '/plus', label: 'Plus', icon: '☰' },
+  { to: '/', label: 'Accueil', Icon: House },
+  { to: '/calendrier', label: 'Agenda', Icon: CalendarDays },
+  { to: '/messages', label: 'Messages', Icon: MessageCircle },
+  { to: '/classement', label: 'Classement', Icon: Trophy },
+  { to: '/equipe', label: 'Équipe', Icon: Users },
 ]
 
 /** Barre de navigation du bas, avec le nombre de messages non lus. */
@@ -26,14 +27,15 @@ export function BottomNav() {
   }, [member])
   if (!member) return null
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-navy/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto flex max-w-md justify-around">
-        {items.map((i) => (
-          <li key={i.to}>
-            <NavLink to={i.to} end={i.to === '/'} className={({ isActive }) => `relative flex flex-col items-center px-2 py-2 text-xs ${isActive ? 'text-rose' : 'text-white/70'}`}>
-              <span className="text-lg" aria-hidden>{i.icon}</span>{i.label}
-              {i.to === '/messages' && unread > 0 && (
-                <span aria-label={`${unread} non lus`} className="absolute right-0 top-1 rounded-full bg-rose px-1.5 text-[10px] font-bold text-white">{unread}</span>
+    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <ul className="mx-auto flex max-w-md items-stretch justify-between rounded-[1.75rem] bg-navy/85 p-1.5 shadow-[0_20px_50px_-10px_rgb(0_0_0/0.7)] ring-1 ring-inset ring-line backdrop-blur-xl">
+        {items.map(({ to, label, Icon }) => (
+          <li key={to} className="flex-1">
+            <NavLink to={to} end={to === '/'} className={({ isActive }) =>
+              `relative flex flex-col items-center gap-1 rounded-[1.35rem] py-2 text-[11px] font-semibold transition-all duration-200 ${isActive ? 'bg-rose/15 text-rose' : 'text-mist hover:text-white'}`}>
+              <Icon size={22} strokeWidth={2} aria-hidden />{label}
+              {to === '/messages' && unread > 0 && (
+                <span aria-label={`${unread} non lus`} className="num absolute right-[22%] top-1 min-w-5 rounded-full bg-rose px-1.5 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-navy">{unread}</span>
               )}
             </NavLink>
           </li>

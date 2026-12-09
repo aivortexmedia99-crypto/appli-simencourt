@@ -26,23 +26,23 @@ export function VotePanel({ eventId, lineup }: { eventId: string; lineup: { id: 
   if (clos) {
     if (res.length === 0) return null
     return (
-      <section className="rounded-2xl bg-amber-500/20 p-4 text-center">
-        <p className="text-lg font-bold">🏅 Joueuse du match : {res[0].display_name}</p>
-        <p className="text-sm text-white/70">{res[0].votes} votes sur {state.votantes}</p>
+      <section className="rounded-[2rem] bg-draw/15 p-6 text-center ring-1 ring-inset ring-draw/40">
+        <p className="display text-2xl">🏅 Joueuse du match : {res[0].display_name}</p>
+        <p className="mt-1 text-sm text-mist">{res[0].votes} votes sur {state.votantes}</p>
       </section>
     )
   }
   return (
-    <section className="space-y-2 rounded-2xl bg-navy-light p-4">
+    <section className="card space-y-3">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-semibold">🏅 Vote de la joueuse du match</h3>
-        <span className="text-xs text-white/60">{state.votantes} vote{state.votantes > 1 ? 's' : ''}</span>
+        <h3 className="display text-xl">🏅 Joueuse du match</h3>
+        <span className="text-xs text-mist">{state.votantes} vote{state.votantes > 1 ? 's' : ''}</span>
       </div>
-      <p className="text-xs text-white/60">Clôture {formatKickoff(state.ferme_le!)}. Résultat publié à la clôture.</p>
+      <p className="text-xs text-mist">Clôture {formatKickoff(state.ferme_le!)}. Résultat publié à la clôture.</p>
       <div className="grid grid-cols-2 gap-2">
         {lineup.filter((p) => p.id !== member.id).map((p) => (
           <button key={p.id} aria-label={`Voter pour ${p.name}`} aria-pressed={state.voted_member_id === p.id}
-            className={`rounded-xl py-2 text-sm ${state.voted_member_id === p.id ? 'bg-rose font-semibold' : 'bg-white/10'}`}
+            className={`rounded-xl px-2 py-2.5 text-sm font-medium ring-1 ring-inset transition-all duration-200 active:scale-[0.98] ${state.voted_member_id === p.id ? 'bg-rose font-semibold ring-rose' : 'bg-white/[0.07] ring-line hover:bg-white/[0.12]'}`}
             onClick={async () => {
               setError(null)
               try { await api.voter(eventId, p.id); reload() } catch (e) { setError(MESSAGES[(e as Error).message] ?? "Le vote n'est pas passé, réessaie.") }

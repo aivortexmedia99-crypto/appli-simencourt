@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, Link } from 'react-router'
 import { CLUB_NAME } from './lib/club'
+import { Empty, Loading } from './ui/PageHeader'
 import { useSession } from './features/auth/AuthProvider'
 import { ConnexionPage } from './features/auth/ConnexionPage'
 import { RejoindrePage } from './features/invites/RejoindrePage'
@@ -23,24 +24,32 @@ import { ReponseRapidePage } from './features/convocations/ReponseRapidePage'
 
 export { CLUB_NAME }
 
+/** Pages publiques (connexion, invitation) : logo et nom du club en grand. */
 function Shell({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-md px-4 pt-6 pb-24">
-      <header className="mb-6 flex items-center gap-3">
-        <Link to="/"><img src="/icons/icon-192.png" alt="" className="h-10 w-10 rounded-full" /></Link>
-        <h1 className="text-lg font-bold">{CLUB_NAME}</h1>
-      </header>
-      {children}
+    <div className="pitch min-h-dvh">
+      <div className="page-enter mx-auto max-w-md px-5 pt-10 pb-16">
+        <header className="mb-10 flex flex-col items-center gap-4 text-center">
+          <Link to="/"><img src="/icons/icon-192.png" alt="" className="h-24 w-24 rounded-full shadow-[0_20px_50px_-15px_var(--color-rose)] ring-4 ring-white/10" /></Link>
+          <h1 className="display text-4xl">{CLUB_NAME}</h1>
+        </header>
+        {children}
+      </div>
     </div>
   )
+}
+
+/** Pages de l'appli : chaque page porte son propre en-tête. */
+function AppPage({ children }: { children: React.ReactNode }) {
+  return <Membres><main className="page-enter mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">{children}</main></Membres>
 }
 
 /** Pages réservées aux membres connectés. */
 function Membres({ children }: { children: React.ReactNode }) {
   const { session, member, loading } = useSession()
-  if (loading) return <p className="text-white/60">Chargement…</p>
+  if (loading) return <div className="mx-auto max-w-md px-5 pt-10"><Loading /></div>
   if (!session) return <Navigate to="/connexion" replace />
-  if (!member) return <p>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</p>
+  if (!member) return <div className="mx-auto max-w-md px-5 pt-16"><Empty>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</Empty></div>
   return <>{children}<BottomNav /></>
 }
 
@@ -50,21 +59,22 @@ export function AppRoutes() {
       <Route path="/connexion" element={<Shell><ConnexionPage /></Shell>} />
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
       <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
-      <Route path="/" element={<Shell><Membres><AccueilPage /></Membres></Shell>} />
-      <Route path="/classement" element={<Shell><Membres><ClassementPage /></Membres></Shell>} />
-      <Route path="/match/:id" element={<Shell><Membres><FeuillePage /></Membres></Shell>} />
-      <Route path="/stats" element={<Shell><Membres><StatsPage /></Membres></Shell>} />
-      <Route path="/messages" element={<Shell><Membres><MessagesPage /></Membres></Shell>} />
-      <Route path="/messages/:channel" element={<Shell><Membres><SalonPage /></Membres></Shell>} />
-      <Route path="/reglages" element={<Shell><Membres><ReglagesPage /></Membres></Shell>} />
-      <Route path="/compo/:id" element={<Shell><Membres><CompoPage /></Membres></Shell>} />
-      <Route path="/cotisations" element={<Shell><Membres><CotisationsPage /></Membres></Shell>} />
-      <Route path="/sondages" element={<Shell><Membres><SondagesPage /></Membres></Shell>} />
-      <Route path="/photos" element={<Shell><Membres><PhotosPage /></Membres></Shell>} />
-      <Route path="/plus" element={<Shell><Membres><PlusPage /></Membres></Shell>} />
-      <Route path="/membres" element={<Shell><Membres><MembresPage /></Membres></Shell>} />
-      <Route path="/calendrier" element={<Shell><Membres><CalendrierPage /></Membres></Shell>} />
-      <Route path="/evenement/:id" element={<Shell><Membres><EvenementPage /></Membres></Shell>} />
+      <Route path="/" element={<AppPage><AccueilPage /></AppPage>} />
+      <Route path="/classement" element={<AppPage><ClassementPage /></AppPage>} />
+      <Route path="/match/:id" element={<AppPage><FeuillePage /></AppPage>} />
+      <Route path="/stats" element={<AppPage><StatsPage /></AppPage>} />
+      <Route path="/messages" element={<AppPage><MessagesPage /></AppPage>} />
+      <Route path="/messages/:channel" element={<AppPage><SalonPage /></AppPage>} />
+      <Route path="/reglages" element={<AppPage><ReglagesPage /></AppPage>} />
+      <Route path="/compo/:id" element={<AppPage><CompoPage /></AppPage>} />
+      <Route path="/cotisations" element={<AppPage><CotisationsPage /></AppPage>} />
+      <Route path="/sondages" element={<AppPage><SondagesPage /></AppPage>} />
+      <Route path="/photos" element={<AppPage><PhotosPage /></AppPage>} />
+      <Route path="/equipe" element={<AppPage><PlusPage /></AppPage>} />
+      <Route path="/plus" element={<Navigate to="/equipe" replace />} />
+      <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
+      <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
+      <Route path="/evenement/:id" element={<AppPage><EvenementPage /></AppPage>} />
     </Routes>
   )
 }

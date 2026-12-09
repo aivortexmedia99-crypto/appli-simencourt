@@ -56,6 +56,6 @@ test('une joueuse suit le score sans boutons de saisie', async () => {
     { id: 'x1', event_id: 'e1', side: 'nous', kind: 'but', minute: 12, member_id: 'lea', assist_member_id: null, member_out_id: null, opp_number: null, opp_name: null, created_at: '' }])
   render(page('joueuse'))
   expect(await screen.findByText('1 - 0')).toBeInTheDocument()
-  expect(screen.getByText(/12' ⚽ Léa M\./)).toBeInTheDocument()
+  expect(screen.getAllByRole('listitem').some((li) => /^12'⚽ Léa M\./.test(li.textContent ?? ''))).toBe(true)
   expect(screen.queryByRole('button', { name: '⚽ But Simencourt' })).not.toBeInTheDocument()
 })

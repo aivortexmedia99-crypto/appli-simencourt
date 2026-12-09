@@ -1,3 +1,4 @@
+import { Copy, Share2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSession } from '../auth/AuthProvider'
 import { can, ROLE_LABELS, type Role } from '../../lib/roles'
@@ -29,22 +30,27 @@ export function InvitesPanel() {
   if (!allowed) return null
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold">Inviter dans l'équipe</h2>
+      <div className="px-1">
+        <h2 className="display text-2xl">Inviter dans l'équipe</h2>
+        <p className="mt-1 text-sm text-mist">Un lien par rôle : la personne choisit son nom et arrive directement dans l'appli.</p>
+      </div>
+      <div className="list-group">
       {ROLES.map((r) => {
         const t = tokens[r]
         const url = t ? inviteUrl(t) : ''
         return (
-          <div key={r} className="flex items-center justify-between rounded-xl bg-navy-light p-3">
+          <div key={r} className="flex items-center justify-between gap-3 px-5 py-3.5">
             <span className="font-semibold">{ROLE_LABELS[r]}</span>
             {t ? (
               <span className="flex gap-2">
-                <button className="rounded-lg bg-white/10 px-3 py-2 text-sm" onClick={() => navigator.clipboard?.writeText(url)}>Copier</button>
-                <a href={whatsappHref(r, url)} target="_blank" rel="noreferrer" className="rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-navy">Partager sur WhatsApp</a>
+                <button className="btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(url)}><Copy size={15} />Copier</button>
+                <a href={whatsappHref(r, url)} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-ink hover:brightness-110"><Share2 size={15} />WhatsApp</a>
               </span>
-            ) : <span className="text-sm text-white/60">…</span>}
+            ) : <span className="text-sm text-mist">…</span>}
           </div>
         )
       })}
+      </div>
     </section>
   )
 }

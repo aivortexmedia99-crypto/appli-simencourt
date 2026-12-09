@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { BellRing, ChevronDown, Plus, SlidersHorizontal } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
+import { Empty, Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import * as api from './api'
 
 export const euros = (c: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(c / 100).replace(/ | /g, ' ')
@@ -10,16 +12,19 @@ function Reglages({ teamId, s, onSaved }: { teamId: string; s: api.Settings | nu
   const [montant, setMontant] = useState(s ? String(s.montant_cents / 100) : '')
   const [url, setUrl] = useState(s?.helloasso_url ?? '')
   const [err, setErr] = useState<string | null>(null)
-  const input = 'mt-1 w-full rounded-xl bg-white px-3 py-2 text-navy'
+  const input = 'input mt-1.5'
   return (
-    <details className="rounded-xl bg-navy-light p-3">
-      <summary className="font-semibold">Réglages de la cotisation</summary>
-      <div className="mt-2 space-y-2">
-        <label className="block text-sm">Saison<input className={input} value={saison} maxLength={20} onChange={(e) => setSaison(e.target.value)} /></label>
-        <label className="block text-sm">Montant (€)<input className={input} inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} /></label>
-        <label className="block text-sm">Lien HelloAsso (facultatif)<input className={input} value={url} placeholder="https://www.helloasso.com/…" onChange={(e) => setUrl(e.target.value)} /></label>
+    <details className="card group">
+      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
+        <span className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-rose" />Réglages de la cotisation</span>
+        <ChevronDown size={18} className="text-mist transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="mt-4 space-y-3">
+        <label className="label">Saison<input className={input} value={saison} maxLength={20} onChange={(e) => setSaison(e.target.value)} /></label>
+        <label className="label">Montant (€)<input className={input} inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} /></label>
+        <label className="label">Lien HelloAsso (facultatif)<input className={input} value={url} placeholder="https://www.helloasso.com/…" onChange={(e) => setUrl(e.target.value)} /></label>
         {err && <p role="alert" className="text-sm text-rose">{err}</p>}
-        <button className="w-full rounded-xl bg-rose py-2 font-semibold" onClick={async () => {
+        <button className="btn-primary w-full" onClick={async () => {
           const cents = Math.round(Number(montant.replace(',', '.')) * 100)
           if (!Number.isFinite(cents) || cents < 0) { setErr('Montant invalide'); return }
           if (url && !/^https:\/\/(www\.)?helloasso\.com\//.test(url)) { setErr('Le lien doit être une page helloasso.com'); return }
@@ -48,28 +53,29 @@ export function CotisationsPage() {
     else api.myPayments(member.id).then(setMine)
   }, [member])
   useEffect(load, [load])
-  if (!member || s === undefined) return <p className="text-white/60">Chargement…</p>
+  if (!member || s === undefined) return <Loading />
 
   if (!isCoach) {
-    if (!s) return <p>Le montant de la cotisation n'est pas encore fixé.</p>
+    if (!s) return <><PageHeader title="Ma cotisation" back="/equipe" /><Empty>Le montant de la cotisation n'est pas encore fixé.</Empty></>
     const paye = mine.reduce((n, p) => n + p.montant_cents, 0)
     const reste = Math.max(0, s.montant_cents - paye)
     return (
       <section className="space-y-4">
-        <h2 className="text-xl font-bold">Ma cotisation {s.saison}</h2>
-        <div className="rounded-2xl bg-navy-light p-4">
-          <p>Montant : {euros(s.montant_cents)} · Déjà payé : {euros(paye)}</p>
-          <p className={`mt-1 text-lg font-bold ${reste ? 'text-rose' : 'text-emerald-400'}`}>{reste ? `Reste à payer : ${euros(reste)}` : 'Cotisation réglée ✅'}</p>
+        <PageHeader title="Ma cotisation" kicker={`Saison ${s.saison}`} back="/equipe" />
+        <div className="pitch space-y-4 rounded-[2rem] p-6 ring-1 ring-inset ring-line">
+          <p className={`display text-3xl ${reste ? 'text-white' : 'text-win'}`}>{reste ? `Reste à payer : ${euros(reste)}` : 'Cotisation réglée ✅'}</p>
+          <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-win" style={{ width: `${Math.min(100, (paye / Math.max(1, s.montant_cents)) * 100)}%` }} /></div>
+          <p className="text-sm text-mist">Montant {euros(s.montant_cents)} · déjà payé {euros(paye)}</p>
         </div>
         {reste > 0 && s.helloasso_url && (
-          <a href={s.helloasso_url} target="_blank" rel="noreferrer" className="block rounded-xl bg-rose py-3 text-center font-semibold">Payer en ligne avec HelloAsso</a>
+          <a href={s.helloasso_url} target="_blank" rel="noreferrer" className="btn-primary w-full">Payer en ligne avec HelloAsso</a>
         )}
         {mine.length > 0 && (
-          <ul className="rounded-xl bg-navy-light p-3 text-sm">
-            {mine.map((p) => <li key={p.id}>{new Date(p.paid_on).toLocaleDateString('fr-FR')} · {euros(p.montant_cents)} · {METHODES.find((m) => m[0] === p.methode)?.[1]}</li>)}
+          <ul className="list-group text-sm">
+            {mine.map((p) => <li key={p.id} className="px-5 py-3">{new Date(p.paid_on).toLocaleDateString('fr-FR')} · {euros(p.montant_cents)} · {METHODES.find((m) => m[0] === p.methode)?.[1]}</li>)}
           </ul>
         )}
-        <p className="text-xs text-white/50">Un paiement en espèces, chèque ou virement apparaît ici dès qu'un dirigeant l'a enregistré.</p>
+        <p className="px-1 text-xs leading-relaxed text-mist">Un paiement en espèces, chèque ou virement apparaît ici dès qu'un dirigeant l'a enregistré.</p>
       </section>
     )
   }
@@ -77,28 +83,44 @@ export function CotisationsPage() {
   const totalReste = rows.reduce((n, r) => n + r.reste_cents, 0)
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-bold">Cotisations {s?.saison ?? ''}</h2>
-      <Reglages teamId={member.team_id} s={s} onSaved={load} />
-      {s && <p className="text-sm text-white/70">Reste à encaisser : <b>{euros(totalReste)}</b> · {rows.filter((r) => r.reste_cents === 0).length}/{rows.length} à jour</p>}
-      {msg && <p role="status" className="text-sm text-emerald-400">{msg}</p>}
-      <ul className="space-y-2">
-        {rows.map((r) => (
-          <li key={r.member_id} className="rounded-xl bg-navy-light p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">{r.display_name}</span>
-              <span className={r.reste_cents ? 'text-rose' : 'text-emerald-400'}>{r.reste_cents ? `reste ${euros(r.reste_cents)}` : '✅'}</span>
+      <PageHeader title="Cotisations" kicker={s ? `Saison ${s.saison}` : undefined} back="/equipe" />
+      {s && (() => {
+        const ok = rows.filter((r) => r.reste_cents === 0).length
+        return (
+          <div className="pitch space-y-4 rounded-[2rem] p-6 ring-1 ring-inset ring-line">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-sm text-mist">Reste à encaisser</p>
+                <p className="num text-5xl font-bold leading-none">{euros(totalReste)}</p>
+              </div>
+              <p className="text-right text-sm text-mist"><span className="num block text-3xl font-bold leading-none text-win">{ok}/{rows.length}</span>à jour</p>
             </div>
-            <div className="mt-2 flex gap-2 text-sm">
-              <button aria-label={`Paiement reçu de ${r.display_name}`} className="rounded-lg bg-white/10 px-3 py-1" onClick={() => { setPaying(r.member_id); setMontant(String(r.reste_cents / 100 || '')) }}>+ Paiement reçu</button>
-              {r.reste_cents > 0 && <button aria-label={`Relancer ${r.display_name}`} className="rounded-lg bg-white/10 px-3 py-1"
-                onClick={async () => { await api.relancer(r.member_id); setMsg(`Rappel envoyé à ${r.display_name}`) }}>Relancer</button>}
+            <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-win" style={{ width: `${rows.length ? (ok / rows.length) * 100 : 0}%` }} /></div>
+          </div>
+        )
+      })()}
+      <Reglages teamId={member.team_id} s={s} onSaved={load} />
+      {msg && <p role="status" className="rounded-2xl bg-win/15 p-3 text-sm text-win ring-1 ring-inset ring-win/30">{msg}</p>}
+      <ul className="list-group">
+        {[...rows].sort((a, b) => b.reste_cents - a.reste_cents).map((r) => (
+          <li key={r.member_id} className="px-4 py-3.5">
+            <div className="flex items-center gap-3">
+              <Initials name={r.display_name} size={36} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{r.display_name}</span>
+                <span className={`text-xs font-semibold ${r.reste_cents ? 'text-rose' : 'text-win'}`}>{r.reste_cents ? `reste ${euros(r.reste_cents)}` : 'À jour ✓'}</span>
+              </span>
+              {r.reste_cents > 0 && <button aria-label={`Relancer ${r.display_name}`} title="Relancer" className="rounded-full p-2.5 text-mist ring-1 ring-inset ring-line hover:bg-white/10 hover:text-white"
+                onClick={async () => { await api.relancer(r.member_id); setMsg(`Rappel envoyé à ${r.display_name}`) }}><BellRing size={16} /></button>}
+              <button aria-label={`Paiement reçu de ${r.display_name}`} title="Paiement reçu" className="rounded-full p-2.5 text-mist ring-1 ring-inset ring-line hover:bg-white/10 hover:text-white"
+                onClick={() => { setPaying(paying === r.member_id ? null : r.member_id); setMontant(String(r.reste_cents / 100 || '')) }}><Plus size={16} /></button>
             </div>
             {paying === r.member_id && (
-              <div className="mt-2 space-y-2">
-                <label className="block text-sm">Montant reçu (€)<input inputMode="decimal" className="mt-1 w-full rounded-lg bg-white px-3 py-2 text-navy" value={montant} onChange={(e) => setMontant(e.target.value)} /></label>
-                <label className="block text-sm">Moyen<select className="mt-1 w-full rounded-lg bg-white px-3 py-2 text-navy" value={methode} onChange={(e) => setMethode(e.target.value)}>
+              <div className="mt-3 space-y-3 rounded-2xl bg-ink/50 p-4 ring-1 ring-inset ring-line">
+                <label className="label">Montant reçu (€)<input inputMode="decimal" className="input mt-1.5" value={montant} onChange={(e) => setMontant(e.target.value)} /></label>
+                <label className="label">Moyen<select className="input mt-1.5" value={methode} onChange={(e) => setMethode(e.target.value)}>
                   {METHODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-                <button className="w-full rounded-lg bg-rose py-2 font-semibold" onClick={async () => {
+                <button className="btn-primary w-full" onClick={async () => {
                   const cents = Math.round(Number(montant.replace(',', '.')) * 100)
                   if (!cents || cents < 1) return
                   await api.addPayment(member.team_id, r.member_id, cents, methode); setPaying(null); setMontant(''); load()
@@ -108,7 +130,7 @@ export function CotisationsPage() {
           </li>
         ))}
       </ul>
-      <p className="text-xs text-white/50">HelloAsso ne prévient pas l'appli automatiquement : quand un paiement en ligne arrive, enregistre-le ici avec « HelloAsso ».</p>
+      <p className="px-1 text-xs leading-relaxed text-mist">HelloAsso ne prévient pas l'appli automatiquement : quand un paiement en ligne arrive, enregistre-le ici avec « HelloAsso ».</p>
     </section>
   )
 }

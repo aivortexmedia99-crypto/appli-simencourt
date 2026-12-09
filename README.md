@@ -31,3 +31,9 @@ npm run dev            # http://localhost:5173
 npm test               # tests de l'interface
 npm run test:db        # tests de la base (Postgres local requis)
 ```
+
+## Aperçu du design avec des données de démo
+
+`npx vite --config vite.demo.config.ts` lance l'appli sur http://localhost:5199 avec un faux Supabase
+(`demo/`), sans compte ni réseau. `?role=joueuse` (ou `parent`, `arbitre`) change le rôle affiché.
+`python3 demo/shots.py <dossier>` prend des captures mobiles de toutes les pages. Rien de ce dossier n'est utilisé en production.

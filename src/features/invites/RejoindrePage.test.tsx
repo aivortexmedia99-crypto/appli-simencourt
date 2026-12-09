@@ -12,7 +12,7 @@ const page = (session: boolean) =>
 
 test('sans session : propose de se connecter pour rejoindre', () => {
   render(page(false))
-  expect(screen.getByText('Rejoindre Simencourt Féminin FC')).toBeInTheDocument()
+  expect(screen.getByText("Rejoins l'équipe")).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Recevoir un lien par e-mail' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Continuer avec Google' })).toBeInTheDocument()
 })

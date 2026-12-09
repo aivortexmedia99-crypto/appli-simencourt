@@ -1,27 +1,61 @@
 import { Link } from 'react-router'
+import { BarChart3, Camera, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
+import { ROLE_LABELS } from '../../lib/roles'
+import { Initials, PageHeader } from '../../ui/PageHeader'
 
+type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
+
+function Group({ title, items }: { title: string; items: Item[] }) {
+  if (items.length === 0) return null
+  return (
+    <div>
+      <h3 className="eyebrow mb-2 px-1">{title}</h3>
+      <ul className="list-group">
+        {items.map(({ to, Icon, label, desc }) => (
+          <li key={to}>
+            <Link to={to} className="list-row">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/[0.06] text-rose ring-1 ring-inset ring-line"><Icon size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block truncate text-sm text-mist">{desc}</span>
+              </span>
+              <ChevronRight size={18} className="text-mist" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Onglet « Équipe » : tout ce qui concerne le groupe et la vie du club. */
 export function PlusPage() {
   const { member } = useSession()
   if (!member) return null
-  const items = [
-    { to: '/stats', icon: '📊', label: 'Stats des joueuses' },
-    { to: '/membres', icon: '👥', label: 'Membres' },
-    { to: '/cotisations', icon: '💶', label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation' },
-    { to: '/sondages', icon: '🗳️', label: 'Sondages' },
-    { to: '/photos', icon: '📷', label: 'Photos' },
-    { to: '/reglages', icon: '⚙️', label: 'Réglages et ma fiche' },
-  ].filter((i) => !(i.to === '/cotisations' && member.role !== 'coach' && member.role !== 'joueuse'))
+  const cotis = member.role === 'coach' || member.role === 'joueuse'
   return (
-    <section className="space-y-3">
-      <h2 className="text-xl font-bold">Plus</h2>
-      <div className="grid grid-cols-2 gap-3">
-        {items.map((i) => (
-          <Link key={i.to} to={i.to} className="rounded-2xl bg-navy-light p-4 text-center">
-            <span className="block text-2xl" aria-hidden>{i.icon}</span><span className="font-semibold">{i.label}</span>
-          </Link>
-        ))}
-      </div>
+    <section className="space-y-7">
+      <PageHeader title="Équipe" kicker="Simencourt Féminin FC" />
+
+      <Link to="/reglages" className="card flex items-center gap-4">
+        <Initials name={member.display_name} size={52} us />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-lg font-semibold">{member.display_name}</span>
+          <span className="block text-sm text-mist">{ROLE_LABELS[member.role]} · Ma fiche et réglages</span>
+        </span>
+        <Settings size={20} className="text-mist" aria-hidden />
+      </Link>
+
+      <Group title="Le groupe" items={[
+        { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
+        { to: '/stats', Icon: BarChart3, label: 'Stats des joueuses', desc: 'Buts, passes, minutes, présence' },
+      ]} />
+      <Group title="Vie du club" items={[
+        { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },
+        { to: '/photos', Icon: Camera, label: 'Photos', desc: 'Les albums des matchs' },
+        ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),
+      ]} />
     </section>
   )
 }

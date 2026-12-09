@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
+import { InvitesPanel } from '../invites/InvitesPanel'
+import { Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { can, ROLE_LABELS, type Role } from '../../lib/roles'
 import { listMembers, setRole, removeMember, type Membre } from './api'
 import { listFiches, listUrgences, type FichePublique } from '../fiche/api'
@@ -43,36 +46,50 @@ export function MembresPage() {
     }
   }
 
+  const groupes: [string, Role[]][] = [['Staff', ['coach']], ['Joueuses', ['joueuse']], ['Arbitres', ['arbitre']], ['Parents', ['parent']]]
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-bold">Membres de l'équipe</h2>
-      {error && <p role="alert" className="rounded-xl bg-rose/20 p-3 text-sm">{error}</p>}
-      {list === null ? <p className="text-white/60">Chargement…</p> : (
-        <ul className="divide-y divide-white/10 rounded-xl bg-navy-light">
-          {list.map((m) => (
-            <li key={m.id} className="flex items-center justify-between gap-2 px-4 py-3">
-              <span>
-                <span className="block font-medium">{fiches.get(m.id)?.numero ? `#${fiches.get(m.id)!.numero} ` : ''}{m.display_name}</span>
-                {fiches.get(m.id)?.poste && <span className="block text-xs text-white/60">{fiches.get(m.id)!.poste}</span>}
-                {urgences.get(m.id) && <span className="block text-xs text-white/60">🚑 {urgences.get(m.id)}</span>}
-              </span>
-              {isCoach ? (
-                <span className="flex items-center gap-2">
-                  <select aria-label={`Rôle de ${m.display_name}`} value={m.role}
-                    onChange={(e) => changeRole(m, e.target.value as Role)}
-                    className="rounded-lg bg-white px-2 py-2 text-sm text-navy">
-                    {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-                  </select>
-                  {m.id !== member.id && (
-                    <button aria-label={`Retirer ${m.display_name}`} onClick={() => remove(m)}
-                      className="rounded-lg bg-white/10 px-2 py-2 text-sm">✕</button>
-                  )}
-                </span>
-              ) : <span className="text-sm text-white/70">{ROLE_LABELS[m.role]}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+    <section className="space-y-6">
+      <PageHeader title="Effectif" kicker={list ? `${list.length} membres` : undefined} back="/equipe" />
+      {error && <p role="alert" className="rounded-2xl bg-rose/15 p-4 text-sm ring-1 ring-inset ring-rose/30">{error}</p>}
+      {list === null ? <Loading /> : groupes.map(([titre, roles]) => {
+        const gens = list.filter((m) => roles.includes(m.role))
+        if (gens.length === 0) return null
+        return (
+          <div key={titre}>
+            <h3 className="eyebrow mb-2 px-1">{titre} · {gens.length}</h3>
+            <ul className="list-group">
+              {gens.map((m) => {
+                const f = fiches.get(m.id)
+                return (
+                  <li key={m.id} className="flex items-center gap-3 px-4 py-3">
+                    {f?.numero
+                      ? <span role="img" aria-label={`Numéro ${f.numero}`} className="num flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose/15 text-lg font-bold text-rose ring-1 ring-inset ring-rose/30">{f.numero}</span>
+                      : <Initials name={m.display_name} />}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{m.display_name}</span>
+                      {f?.poste && <span className="block truncate text-xs text-mist">{f.poste}</span>}
+                      {urgences.get(m.id) && <span className="block truncate text-xs text-mist">🚑 {urgences.get(m.id)}</span>}
+                      {isCoach && (
+                        <select aria-label={`Rôle de ${m.display_name}`} value={m.role}
+                          onChange={(e) => changeRole(m, e.target.value as Role)}
+                          className="mt-1.5 rounded-lg bg-white/[0.07] py-1 pl-2 pr-1 text-xs font-semibold text-white/90 ring-1 ring-inset ring-line outline-none focus:ring-rose">
+                          {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                        </select>
+                      )}
+                    </span>
+                    {!isCoach && <span className="chip shrink-0">{ROLE_LABELS[m.role]}</span>}
+                    {isCoach && m.id !== member.id && (
+                      <button aria-label={`Retirer ${m.display_name}`} onClick={() => remove(m)}
+                        className="shrink-0 rounded-full p-2 text-mist hover:bg-white/10 hover:text-white"><X size={17} /></button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
+      <InvitesPanel />
     </section>
   )
 }

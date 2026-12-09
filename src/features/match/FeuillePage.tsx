@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
+import { Empty, Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { CLUB_NAME } from '../../lib/club'
 import { score, currentMinute, type Action, type Lineup, type Sheet } from './logic'
@@ -12,7 +13,7 @@ type Step =
   | { t: 'but_adv' } | { t: 'carton'; side?: 'nous' | 'adverse'; kind?: 'jaune' | 'rouge' }
   | { t: 'chgt_out' } | { t: 'chgt_in'; out: string }
 
-const btn = 'rounded-xl py-3 font-semibold'
+const btn = 'btn'
 
 /** Joueuses sur le terrain à un instant : titulaires + entrées - sorties (changement ou rouge). */
 function onField(lineup: Lineup[], actions: Action[]): Set<string> {
@@ -56,11 +57,11 @@ export function FeuillePage() {
   const field = useMemo(() => onField(lineup, actions), [lineup, actions])
   const bench = lineup.filter((l) => !field.has(l.member_id) && !actions.some((a) => a.side === 'nous' && (a.member_out_id === l.member_id || (a.kind === 'rouge' && a.member_id === l.member_id))))
 
-  if (sheet === undefined || !ev) return <p className="text-white/60">Chargement…</p>
+  if (sheet === undefined || !ev) return <Loading />
   if (sheet === null) {
     return canScore && member
       ? <PrepareSheet ev={ev} teamId={member.team_id} onCreated={reload} />
-      : <p>La feuille de match n'est pas encore ouverte.</p>
+      : <><PageHeader title="Feuille de match" back /><Empty>La feuille de match n'est pas encore ouverte.</Empty></>
   }
 
   const minute = currentMinute(sheet, now)
@@ -86,71 +87,75 @@ export function FeuillePage() {
 
   const PlayerButtons = ({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) => (
     <div className="grid grid-cols-2 gap-2">
-      {ids.map((pid) => <button key={pid} className={`${btn} bg-white/10`} onClick={() => onPick(pid)}>{name.get(pid) ?? '?'}</button>)}
+      {ids.map((pid) => <button key={pid} className="btn-ghost" onClick={() => onPick(pid)}>{name.get(pid) ?? '?'}</button>)}
     </div>
   )
   const fieldIds = [...field]
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl bg-navy-light p-4 text-center">
-        <p className="text-sm text-white/60">{sheet.status === 'avant' ? 'Avant le match' : sheet.status === 'mi_temps' ? 'Mi-temps' : sheet.status === 'termine' ? 'Terminé' : `${minute}'`}</p>
-        <div className="mt-1 flex items-center justify-center gap-3 text-lg">
-          <span className="flex-1 text-right font-semibold">Simencourt</span>
-          <span className="text-3xl font-bold">{sc.nous} - {sc.adverse}</span>
-          <span className="flex-1 text-left font-semibold">{ev.opponent ?? 'Adversaire'}</span>
+      <PageHeader back kicker="Feuille de match" />
+      <section className="pitch -mt-4 rounded-[2rem] px-5 py-6 text-center ring-1 ring-inset ring-line">
+        <div className="flex items-center justify-center gap-2">
+          {live && <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose" /></span>}
+          <p className={`num text-lg font-bold ${live ? 'text-rose' : 'text-mist'}`}>{sheet.status === 'avant' ? 'Avant le match' : sheet.status === 'mi_temps' ? 'Mi-temps' : sheet.status === 'termine' ? 'Terminé' : `${minute}'`}</p>
         </div>
-        {live && <p className="mt-1 text-xs text-rose">● En direct</p>}
+        {live && <p className="sr-only">● En direct</p>}
+        <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <span className="flex flex-col items-center gap-2"><img src="/icons/icon-192.png" alt="" className="h-14 w-14 rounded-full ring-2 ring-white/15" /><span className="text-sm font-semibold">Simencourt</span></span>
+          <span className="num text-6xl font-bold leading-none tracking-tight">{sc.nous} - {sc.adverse}</span>
+          <span className="flex flex-col items-center gap-2"><Initials name={ev.opponent ?? 'Adversaire'} size={56} /><span className="line-clamp-2 text-sm font-semibold">{ev.opponent ?? 'Adversaire'}</span></span>
+        </div>
       </section>
 
       {canScore && sheet.status !== 'termine' && (
         <section className="space-y-3">
-          {sheet.status === 'avant' && <button className={`${btn} w-full bg-rose`} onClick={() => api.setStatus(id, 'premiere').then(reload)}>Coup d'envoi</button>}
+          {sheet.status === 'avant' && <button className="btn-primary w-full py-4 text-lg" onClick={() => api.setStatus(id, 'premiere').then(reload)}>Coup d'envoi</button>}
           {live && !step && (
             <div className="grid grid-cols-2 gap-2">
-              <button className={`${btn} bg-emerald-600`} onClick={() => setStep({ t: 'but_nous' })}>⚽ But Simencourt</button>
-              <button className={`${btn} bg-white/10`} onClick={() => setStep({ t: 'but_adv' })}>⚽ But adverse</button>
-              <button className={`${btn} bg-amber-500 text-navy`} onClick={() => setStep({ t: 'carton' })}>🟨 Carton</button>
-              <button className={`${btn} bg-white/10`} onClick={() => setStep({ t: 'chgt_out' })}>🔁 Changement</button>
+              <button className={`${btn} bg-win py-5 text-ink`} onClick={() => setStep({ t: 'but_nous' })}>⚽ But Simencourt</button>
+              <button className={`${btn} bg-white/[0.08] py-5 ring-1 ring-inset ring-line`} onClick={() => setStep({ t: 'but_adv' })}>⚽ But adverse</button>
+              <button className={`${btn} bg-draw py-5 text-ink`} onClick={() => setStep({ t: 'carton' })}>🟨 Carton</button>
+              <button className={`${btn} bg-white/[0.08] py-5 ring-1 ring-inset ring-line`} onClick={() => setStep({ t: 'chgt_out' })}>🔁 Changement</button>
             </div>
           )}
           {step && (
-            <div className="space-y-2 rounded-xl bg-navy-light p-3">
-              {step.t === 'but_nous' && (<><p className="font-semibold">Qui a marqué ?</p><PlayerButtons ids={fieldIds} onPick={(b) => setStep({ t: 'passe', buteuse: b })} /></>)}
-              {step.t === 'passe' && (<><p className="font-semibold">Passe décisive ?</p>
+            <div className="card space-y-3">
+              {step.t === 'but_nous' && (<><p className="display text-xl">Qui a marqué ?</p><PlayerButtons ids={fieldIds} onPick={(b) => setStep({ t: 'passe', buteuse: b })} /></>)}
+              {step.t === 'passe' && (<><p className="display text-xl">Passe décisive ?</p>
                 <PlayerButtons ids={fieldIds.filter((x) => x !== step.buteuse)} onPick={(p) => save({ kind: 'but', member_id: step.buteuse, assist_member_id: p })} />
-                <button className={`${btn} w-full bg-white/10`} onClick={() => save({ kind: 'but', member_id: step.buteuse })}>Sans passe</button></>)}
+                <button className="btn-ghost w-full" onClick={() => save({ kind: 'but', member_id: step.buteuse })}>Sans passe</button></>)}
               {step.t === 'but_adv' && (<>
-                <label className="block text-sm">Numéro (facultatif)<input inputMode="numeric" className="mt-1 w-full rounded-lg bg-white px-3 py-2 text-navy" value={oppNum} onChange={(e) => setOppNum(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
-                <button className={`${btn} w-full bg-rose`} onClick={() => save({ side: 'adverse', kind: 'but', opp_number: oppNum ? Number(oppNum) : null })}>Valider</button></>)}
-              {step.t === 'carton' && !step.kind && (<><p className="font-semibold">Quel carton ?</p><div className="grid grid-cols-2 gap-2">
-                <button className={`${btn} bg-amber-500 text-navy`} onClick={() => setStep({ t: 'carton', kind: 'jaune' })}>Jaune</button>
+                <label className="label">Numéro (facultatif)<input inputMode="numeric" className="input mt-1.5" value={oppNum} onChange={(e) => setOppNum(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
+                <button className="btn-primary w-full" onClick={() => save({ side: 'adverse', kind: 'but', opp_number: oppNum ? Number(oppNum) : null })}>Valider</button></>)}
+              {step.t === 'carton' && !step.kind && (<><p className="display text-xl">Quel carton ?</p><div className="grid grid-cols-2 gap-2">
+                <button className={`${btn} bg-draw text-ink`} onClick={() => setStep({ t: 'carton', kind: 'jaune' })}>Jaune</button>
                 <button className={`${btn} bg-red-600`} onClick={() => setStep({ t: 'carton', kind: 'rouge' })}>Rouge</button></div></>)}
-              {step.t === 'carton' && step.kind && !step.side && (<><p className="font-semibold">Pour quelle équipe ?</p><div className="grid grid-cols-2 gap-2">
-                <button className={`${btn} bg-white/10`} onClick={() => setStep({ ...step, side: 'nous' })}>Simencourt</button>
-                <button className={`${btn} bg-white/10`} onClick={() => setStep({ ...step, side: 'adverse' })}>{ev.opponent ?? 'Adversaire'}</button></div></>)}
-              {step.t === 'carton' && step.kind && step.side === 'nous' && (<><p className="font-semibold">Quelle joueuse ?</p>
+              {step.t === 'carton' && step.kind && !step.side && (<><p className="display text-xl">Pour quelle équipe ?</p><div className="grid grid-cols-2 gap-2">
+                <button className="btn-ghost" onClick={() => setStep({ ...step, side: 'nous' })}>Simencourt</button>
+                <button className="btn-ghost" onClick={() => setStep({ ...step, side: 'adverse' })}>{ev.opponent ?? 'Adversaire'}</button></div></>)}
+              {step.t === 'carton' && step.kind && step.side === 'nous' && (<><p className="display text-xl">Quelle joueuse ?</p>
                 <PlayerButtons ids={fieldIds} onPick={(p) => save({ kind: step.kind, member_id: p })} /></>)}
               {step.t === 'carton' && step.kind && step.side === 'adverse' && (<>
-                <label className="block text-sm">Numéro (facultatif)<input inputMode="numeric" className="mt-1 w-full rounded-lg bg-white px-3 py-2 text-navy" value={oppNum} onChange={(e) => setOppNum(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
-                <button className={`${btn} w-full bg-rose`} onClick={() => save({ side: 'adverse', kind: step.kind, opp_number: oppNum ? Number(oppNum) : null })}>Valider</button></>)}
-              {step.t === 'chgt_out' && (<><p className="font-semibold">Qui sort ?</p><PlayerButtons ids={fieldIds} onPick={(o) => setStep({ t: 'chgt_in', out: o })} /></>)}
-              {step.t === 'chgt_in' && (<><p className="font-semibold">Qui entre ?</p>
-                {bench.length === 0 ? <p className="text-sm text-white/60">Aucune remplaçante disponible.</p> :
+                <label className="label">Numéro (facultatif)<input inputMode="numeric" className="input mt-1.5" value={oppNum} onChange={(e) => setOppNum(e.target.value.replace(/\D/g, '').slice(0, 2))} /></label>
+                <button className="btn-primary w-full" onClick={() => save({ side: 'adverse', kind: step.kind, opp_number: oppNum ? Number(oppNum) : null })}>Valider</button></>)}
+              {step.t === 'chgt_out' && (<><p className="display text-xl">Qui sort ?</p><PlayerButtons ids={fieldIds} onPick={(o) => setStep({ t: 'chgt_in', out: o })} /></>)}
+              {step.t === 'chgt_in' && (<><p className="display text-xl">Qui entre ?</p>
+                {bench.length === 0 ? <p className="text-sm text-mist">Aucune remplaçante disponible.</p> :
                   <PlayerButtons ids={bench.map((b) => b.member_id)} onPick={(i) => save({ kind: 'changement', member_id: i, member_out_id: step.out })} />}</>)}
-              <button className="w-full py-2 text-sm text-white/60" onClick={() => { setStep(null); setOppNum('') }}>Annuler</button>
+              <button className="btn-ghost btn-sm w-full" onClick={() => { setStep(null); setOppNum('') }}>Annuler</button>
             </div>
           )}
           {error && <p role="alert" className="text-sm text-rose">{error}</p>}
           {actions.length > 0 && !step && (
-            <button className="w-full rounded-xl bg-white/5 py-2 text-sm" onClick={async () => { await api.deleteAction(actions[actions.length - 1].id); reload() }}>
+            <button className="w-full py-2 text-sm text-mist underline-offset-4 hover:text-white hover:underline" onClick={async () => { await api.deleteAction(actions[actions.length - 1].id); reload() }}>
               Annuler la dernière action
             </button>
           )}
-          {sheet.status === 'premiere' && <button className={`${btn} w-full bg-white/10`} onClick={() => api.setStatus(id, 'mi_temps').then(reload)}>Mi-temps</button>}
-          {sheet.status === 'mi_temps' && <button className={`${btn} w-full bg-rose`} onClick={() => api.setStatus(id, 'seconde').then(reload)}>Reprise (2e mi-temps)</button>}
+          {sheet.status === 'premiere' && <button className="btn-ghost w-full" onClick={() => api.setStatus(id, 'mi_temps').then(reload)}>Mi-temps</button>}
+          {sheet.status === 'mi_temps' && <button className="btn-primary w-full" onClick={() => api.setStatus(id, 'seconde').then(reload)}>Reprise (2e mi-temps)</button>}
           {sheet.status === 'seconde' && (
-            <button className={`${btn} w-full bg-white/10`} onClick={async () => {
+            <button className="btn-ghost w-full" onClick={async () => {
               if (!window.confirm('Siffler la fin du match ? Le score sera enregistré.')) return
               await api.terminer(id); reload()
             }}>Fin du match</button>
@@ -163,10 +168,10 @@ export function FeuillePage() {
       )}
 
       <section>
-        <h3 className="mb-2 font-semibold">Déroulé</h3>
-        {actions.length === 0 ? <p className="text-sm text-white/60">Aucune action pour l'instant.</p> : (
-          <ul className="space-y-1 rounded-xl bg-navy-light p-3 text-sm">
-            {[...actions].reverse().map((a) => <li key={a.id}>{a.minute}' {label(a)}</li>)}
+        <h3 className="display mb-3 text-xl">Déroulé</h3>
+        {actions.length === 0 ? <Empty>Aucune action pour l'instant.</Empty> : (
+          <ul className="list-group text-sm">
+            {[...actions].reverse().map((a) => <li key={a.id} className={`flex gap-3 px-5 py-3 ${a.side === 'adverse' ? 'text-white/70' : ''}`}><span className="num w-8 shrink-0 text-base font-bold text-rose">{a.minute}'</span><span>{label(a)}</span></li>)}
           </ul>
         )}
       </section>

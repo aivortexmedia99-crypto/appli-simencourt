@@ -1,0 +1,59 @@
+import { Link } from 'react-router'
+import { ChevronLeft } from 'lucide-react'
+
+/** En-tête de page : grand titre condensé, retour éventuel et action à droite. */
+export function PageHeader({ title, kicker, back, action }: { title?: string; kicker?: string; back?: string | true; action?: React.ReactNode }) {
+  return (
+    <header className="mb-6 flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        {back && (
+          typeof back === 'string'
+            ? <Link to={back} className="-ml-1 mb-2 inline-flex items-center gap-0.5 text-sm font-medium text-mist hover:text-white"><ChevronLeft size={18} />Retour</Link>
+            : <button type="button" onClick={() => window.history.back()} className="-ml-1 mb-2 inline-flex items-center gap-0.5 text-sm font-medium text-mist hover:text-white"><ChevronLeft size={18} />Retour</button>
+        )}
+        {kicker && <p className="eyebrow mb-1">{kicker}</p>}
+        {title && <h2 className="display text-[2.6rem]">{title}</h2>}
+      </div>
+      {action && <div className="shrink-0 pb-1">{action}</div>}
+    </header>
+  )
+}
+
+/** Titre de section, petit et espacé. */
+export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="mb-3 mt-2 flex items-baseline justify-between px-1">
+      <h3 className="display text-xl tracking-wide text-white/90">{children}</h3>
+      {action}
+    </div>
+  )
+}
+
+/** État vide ou chargement, centré et discret. */
+export function Empty({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-line px-6 py-10 text-center text-mist">
+      {icon}{children}
+    </div>
+  )
+}
+
+export function Loading() {
+  return (
+    <div className="space-y-3" aria-label="Chargement…">
+      <span className="sr-only">Chargement…</span>
+      {[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-3xl bg-white/[0.05]" />)}
+    </div>
+  )
+}
+
+/** Pastille avec les initiales (équipes adverses, membres). */
+export function Initials({ name, size = 40, us }: { name: string; size?: number; us?: boolean }) {
+  const ini = name.replace(/\(.*\)/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  return (
+    <span aria-hidden style={{ width: size, height: size, fontSize: size * 0.38 }}
+      className={`num inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-1 ring-inset ${us ? 'bg-rose text-white ring-white/20' : 'bg-white/[0.08] text-white/90 ring-line'}`}>
+      {ini}
+    </span>
+  )
+}

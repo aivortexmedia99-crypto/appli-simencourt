@@ -7,21 +7,21 @@ export function LoginButtons({ returnTo }: { returnTo: string }) {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (sent) return <p className="rounded-xl bg-navy-light p-4">C'est envoyé ! Ouvre le lien reçu à <b>{email}</b> sur ce téléphone.</p>
+  if (sent) return <p className="rounded-2xl bg-win/15 p-4 text-center ring-1 ring-inset ring-win/30">C'est envoyé ! Ouvre le lien reçu à <b>{email}</b> sur ce téléphone.</p>
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm">
+      <label className="label">
         Ton adresse e-mail
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-          className="mt-1 w-full rounded-xl bg-white px-3 py-3 text-navy" placeholder="prenom@exemple.fr" />
+          className="input mt-1.5" placeholder="prenom@exemple.fr" />
       </label>
-      <button className="w-full rounded-xl bg-rose py-3 font-semibold" onClick={async () => {
+      <button className="btn-primary w-full" onClick={async () => {
         setError(null)
         if (!email.includes('@')) { setError('Indique une adresse e-mail valide'); return }
         try { await sendMagicLink(email, returnTo); setSent(true) } catch { setError("L'envoi a échoué, réessaie.") }
       }}>Recevoir un lien par e-mail</button>
-      <button className="w-full rounded-xl bg-white py-3 font-semibold text-navy" onClick={() => signInWithGoogle(returnTo)}>
+      <button className="btn w-full bg-white text-ink hover:bg-white/90" onClick={() => signInWithGoogle(returnTo)}>
         Continuer avec Google
       </button>
       {error && <p className="text-sm text-rose">{error}</p>}

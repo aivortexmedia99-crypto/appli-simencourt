@@ -6,9 +6,11 @@ export function ConnexionPage() {
   const { session } = useSession()
   if (session) return <Navigate to="/" replace />
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-bold">Connexion</h2>
-      <p className="text-white/70">Pas de mot de passe : on t'envoie un lien, ou tu passes par Google.</p>
+    <section className="card space-y-5 !p-6">
+      <div className="text-center">
+        <h2 className="display text-3xl">Connexion</h2>
+        <p className="mt-2 text-mist">Pas de mot de passe : on t'envoie un lien, ou tu passes par Google.</p>
+      </div>
       <LoginButtons returnTo={window.location.origin + '/'} />
     </section>
   )

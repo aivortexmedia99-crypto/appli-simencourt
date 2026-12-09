@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { computeStats, type PlayerStats } from '../match/logic'
 import { loadTeamStatsData } from './api'
@@ -22,22 +23,22 @@ export function StatsPage() {
     })
   }, [member])
 
-  if (!rows) return <p className="text-white/60">Chargement…</p>
+  if (!rows) return <Loading />
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-bold">Stats des joueuses</h2>
-      <p className="text-xs text-white/50">Calculées à partir des feuilles de match terminées. Présence : réponses « Présente » aux convocations passées.</p>
-      <div className="overflow-x-auto rounded-xl bg-navy-light">
+      <PageHeader title="Stats" kicker="Saison en cours" back="/equipe" />
+      <p className="-mt-3 px-1 text-xs leading-relaxed text-mist">Calculées à partir des feuilles de match terminées. Présence : réponses « Présente » aux convocations passées.</p>
+      <div className="overflow-x-auto rounded-3xl bg-navy-light/70 ring-1 ring-inset ring-line">
         <table className="w-full text-sm">
-          <thead className="text-white/60"><tr>
-            <th className="px-2 py-2 text-left">Joueuse</th><th title="Matchs">M</th><th title="Minutes">Min</th><th title="Buts">⚽</th><th title="Passes décisives">🅰</th><th>🟨</th><th>🟥</th><th className="pr-2">Prés.</th>
+          <thead className="text-[11px] font-semibold uppercase tracking-wider text-mist"><tr>
+            <th className="py-3 pl-4 text-left">Joueuse</th><th title="Matchs">M</th><th title="Minutes">Min</th><th title="Buts">⚽</th><th title="Passes décisives">🅰</th><th>🟨</th><th>🟥</th><th className="pr-2">Prés.</th>
           </tr></thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className={`border-t border-white/10 text-center ${r.id === member?.id ? 'bg-rose/20' : ''}`}>
-                <td className="px-2 py-2 text-left">{r.nom}</td><td>{r.matchs}</td><td>{r.minutes}</td>
-                <td className="font-bold">{r.buts}</td><td>{r.passes}</td><td>{r.jaunes}</td><td>{r.rouges}</td>
-                <td className="pr-2">{r.presence === null ? '–' : `${r.presence} %`}</td>
+              <tr key={r.id} className={`num border-t border-line text-center text-base ${r.id === member?.id ? 'bg-rose/15' : ''}`}>
+                <td className="max-w-[8rem] truncate py-3 pl-4 text-left font-sans text-sm font-medium">{r.nom}</td><td>{r.matchs}</td><td>{r.minutes}</td>
+                <td className="text-lg font-bold text-white">{r.buts}</td><td>{r.passes}</td><td>{r.jaunes}</td><td>{r.rouges}</td>
+                <td className="pr-4 text-white/80">{r.presence === null ? '–' : `${r.presence} %`}</td>
               </tr>
             ))}
           </tbody>

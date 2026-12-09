@@ -11,7 +11,7 @@ test('un lien par rôle avec partage WhatsApp', async () => {
   for (const label of ['Joueuse', 'Parent', 'Arbitre']) {
     expect(await screen.findByText(label)).toBeInTheDocument()
   }
-  const links = await screen.findAllByRole('link', { name: 'Partager sur WhatsApp' })
+  const links = await screen.findAllByRole('link', { name: /WhatsApp/ })
   expect(links).toHaveLength(3)
   for (const l of links) expect(l.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\?text=/)
   expect(decodeURIComponent(links[0].getAttribute('href')!)).toContain('/rejoindre/tok-joueuse')

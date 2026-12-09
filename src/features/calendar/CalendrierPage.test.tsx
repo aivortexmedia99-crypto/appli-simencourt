@@ -24,9 +24,9 @@ test('liste triée par date, carte de match lisible', async () => {
 
 test('bouton Ajouter pour le coach seulement', async () => {
   const { unmount } = render(withSession(<CalendrierPage />, { member: memberOf('coach') }))
-  expect(await screen.findByRole('button', { name: '+ Ajouter' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Ajouter' })).toBeInTheDocument()
   unmount()
   render(withSession(<CalendrierPage />, { member: memberOf('joueuse') }))
   await screen.findAllByRole('listitem')
-  expect(screen.queryByRole('button', { name: '+ Ajouter' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument()
 })
