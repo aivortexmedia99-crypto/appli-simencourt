@@ -56,6 +56,14 @@ Chacun rejoint l'équipe par un **lien d'invitation par rôle**, que le coach en
     - Paiement en ligne par un lien **HelloAsso**, la plateforme de paiement des associations, sans frais pour le club (elle se finance par un pourboire facultatif du payeur). Le coach peut aussi coller un autre lien de paiement.
     - Le club doit avoir un compte HelloAsso (association déclarée). Si HelloAsso le permet, les paiements sont récupérés automatiquement ; sinon le coach les coche à la main.
 
+12. **Fonctions ajoutées le 9 décembre pour égaler SportEasy** (validées par le coach)
+    - **Tâches** : assigner lavage des maillots, goûter, buvette… par match, avec rotation équitable.
+    - **Vote de la joueuse du match** après chaque rencontre (joueuses présentes seulement).
+    - **Sondages** (date, tenue, sortie d'équipe…).
+    - **Fiches joueuses** : poste, numéro de maillot, contact d'urgence (visible coach/dirigeants).
+    - **Albums photos** par match.
+    - **Gestion des membres** : un coach/dirigeant change les rôles et retire des membres ; il reste toujours au moins un coach/dirigeant (fait).
+
 ## 4. Hors V1
 
 - Messages privés entre deux membres.
@@ -111,12 +119,11 @@ Choix de Claude, que le coach peut contester :
 
 ## 10. Ordre de livraison proposé
 
-1. Base : comptes, rôles, invitations, calendrier, convocations et présences.
+1. Base : comptes, rôles, invitations, calendrier, convocations et présences (fait).
 2. Classement et résultats du District (avec le plan B manuel).
 3. Feuille de match en direct, puis stats.
-4. Compo sur terrain et partage en image.
-5. Messagerie de groupe et annonces.
-6. Notifications et relances.
-7. Cotisations, covoiturage.
+4. Messagerie de groupe, annonces, notifications et relances.
+5. Compo sur terrain, tâches, vote de la joueuse du match.
+6. Cotisations, covoiturage, sondages, fiches joueuses, albums photos.
 
 *Statut : validé par le coach le 9 décembre 2026, avec la messagerie de groupe et les cotisations ajoutées à la V1.*
