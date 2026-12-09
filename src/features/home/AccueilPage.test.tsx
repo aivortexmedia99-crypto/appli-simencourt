@@ -15,6 +15,7 @@ vi.mock('../classement/api', () => ({
     { id: 'm2', journee: 2, starts_at: '2026-11-08T09:00:00Z', home: 'Z', away: 'SFFC', home_score: 0, away_score: 2, forfait: null }]),
 }))
 vi.mock('../messages/api', () => ({ listMessages: vi.fn(async () => [{ id: 'a1', body: 'Entraînement annulé ce soir', created_at: '2026-12-09T17:00:00Z', reactions: [] }]) }))
+vi.mock('../honneur/AnniversairesCard', () => ({ AnniversairesCard: () => null }))
 vi.mock('../invites/InvitesPanel', () => ({ InvitesPanel: () => <div>INVITES</div> }))
 
 test('prochain événement, réponse compacte et emplacement classement', async () => {

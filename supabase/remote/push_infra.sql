@@ -49,3 +49,6 @@ revoke execute on function private.appeler_push_flush() from public, anon, authe
 select cron.schedule('push-flush', '* * * * *', 'select private.appeler_push_flush()');
 select cron.schedule('relances', '2 * * * *', 'select public.planifier_relances()');
 select cron.schedule('nettoyage-outbox', '17 3 * * *', $$delete from notif_outbox where created_at < now() - interval '1 day'$$);
+
+-- Lot 3 : anniversaires chaque matin (9 h à Paris l'hiver).
+select cron.schedule('anniversaires', '0 8 * * *', 'select private.notifier_anniversaires()');

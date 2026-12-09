@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Trophy } from 'lucide-react'
 import { Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { computeStats, type PlayerStats } from '../match/logic'
 import { loadTeamStatsData } from './api'
+import { resultats } from '../vote/api'
+import { badgesFor, podium, type LigneStats } from '../honneur/logic'
 
-type Row = PlayerStats & { id: string; nom: string; presence: number | null }
+type Row = LigneStats
+const VIDE: PlayerStats = { matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0, rouges: 0 }
 
 export function StatsPage() {
   const { member } = useSession()
@@ -12,13 +16,17 @@ export function StatsPage() {
 
   useEffect(() => {
     if (!member) return
-    loadTeamStatsData(member.team_id).then((d) => {
+    loadTeamStatsData(member.team_id).then(async (d) => {
       const st = computeStats(d.sheets, d.lineup, d.actions)
+      // Joueuse du match : la plus votée de chaque match terminé.
+      const mvp = new Map<string, number>()
+      const votes = await Promise.all(d.sheets.filter((x) => x.status === 'termine').map((x) => resultats(x.event_id).catch(() => [])))
+      for (const v of votes) if (v[0]?.votes) mvp.set(v[0].member_id, (mvp.get(v[0].member_id) ?? 0) + 1)
       setRows(d.players.map((p) => {
-        const s = st.get(p.id) ?? { matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0, rouges: 0 }
+        const s = st.get(p.id) ?? VIDE
         const conv = d.convocations.filter((c) => c.member_id === p.id)
         const pres = conv.filter((c) => c.status === 'presente').length
-        return { ...s, id: p.id, nom: p.display_name, presence: conv.length ? Math.round((100 * pres) / conv.length) : null }
+        return { ...s, id: p.id, nom: p.display_name, mvp: mvp.get(p.id) ?? 0, presence: conv.length ? Math.round((100 * pres) / conv.length) : null }
       }).sort((a, b) => b.buts - a.buts || b.passes - a.passes || b.minutes - a.minutes || a.nom.localeCompare(b.nom)))
     })
   }, [member])
@@ -44,6 +52,50 @@ export function StatsPage() {
           </tbody>
         </table>
       </div>
+
+      <section aria-label="Tableau d’honneur" className="space-y-3 pt-4">
+        <h3 className="display flex items-center gap-2 px-1 text-2xl"><Trophy size={22} className="text-rose" />Tableau d'honneur</h3>
+        <div className="grid grid-cols-1 gap-3">
+          {([['buts', '⚽ Buteuses'], ['passes', '🎯 Passeuses'], ['mvp', '🏅 Joueuse du match']] as const).map(([cle, titre]) => {
+            const top = podium(rows, cle)
+            return (
+              <div key={cle} className="card !p-4">
+                <p className="eyebrow mb-2">{titre}</p>
+                {top.length === 0 ? <p className="text-sm text-mist">Personne pour l'instant.</p> : (
+                  <ol className="space-y-1.5">
+                    {top.map((t, i) => (
+                      <li key={t.id} className="flex items-center gap-3">
+                        <span className={`num flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${['bg-draw text-ink', 'bg-white/70 text-ink', 'bg-[#C98B5A] text-ink'][i]}`}>{i + 1}</span>
+                        <span className="flex-1 font-medium">{t.nom}</span><span className="num text-xl font-bold">{t.valeur}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="space-y-3 pt-4">
+        <h3 className="display px-1 text-2xl">Badges</h3>
+        <ul className="list-group">
+          {rows.map((r) => {
+            const b = badgesFor(r)
+            return (
+              <li key={r.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="w-28 shrink-0 truncate text-sm font-medium">{r.nom}</span>
+                <span className="flex flex-wrap gap-1.5">
+                  {b.length === 0 ? <span className="text-xs text-mist">À débloquer</span> : b.map((x) => (
+                    <span key={x.id} title={`${x.label} : ${x.desc}`} className="rounded-full bg-white/[0.07] px-2 py-0.5 text-sm ring-1 ring-inset ring-line">{x.emoji}</span>
+                  ))}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="px-1 text-xs text-mist">👟 débuts · ⚽ premier but · 🔥 5 buts · 👑 10 buts · 🎯 passe décisive · 🏃 10 matchs · ⏱️ 500 min · 🏅 joueuse du match · 💯 assidue</p>
+      </section>
     </section>
   )
 }
