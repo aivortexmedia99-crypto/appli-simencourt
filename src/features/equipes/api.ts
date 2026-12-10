@@ -6,3 +6,9 @@ export async function creerEquipe(nom: string): Promise<string> {
   if (error) throw new Error(error.message)
   return data as string
 }
+
+/** Supprime une équipe qu'on a créée, avec tout son contenu (irréversible). */
+export async function supprimerEquipe(teamId: string): Promise<void> {
+  const { error } = await supabase.rpc('supprimer_equipe', { p_team: teamId })
+  if (error) throw new Error(error.message)
+}

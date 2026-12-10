@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Plus, Shield } from 'lucide-react'
+import { Plus, Shield, Trash2 } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
-import { creerEquipe } from './api'
+import { creerEquipe, supprimerEquipe } from './api'
 
 /** Plusieurs équipes du club (seniors, U15…) : choisir celle qu'on regarde, ou en créer une (coach). */
 export function EquipesPanel() {
@@ -9,6 +9,8 @@ export function EquipesPanel() {
   const [form, setForm] = useState(false)
   const [nom, setNom] = useState('')
   const [err, setErr] = useState<string | null>(null)
+  const [aSuppr, setASuppr] = useState<string | null>(null)
+  const [saisie, setSaisie] = useState('')
   if (!member) return null
   const coach = member.role === 'coach'
   if (equipes.length < 2 && !coach) return null
@@ -22,6 +24,35 @@ export function EquipesPanel() {
           </select>
         </label>
       )}
+      {equipes.some((e) => e.creee_par_moi) && (
+        <ul className="divide-y divide-line">
+          {equipes.filter((e) => e.creee_par_moi).map((e) => (
+            <li key={e.team_id} className="space-y-2 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate font-medium">{e.name}</span>
+                <button aria-label={`Supprimer l’équipe ${e.name}`} className="rounded-full p-1.5 text-mist hover:bg-loss/15 hover:text-loss"
+                  onClick={() => { setASuppr(aSuppr === e.team_id ? null : e.team_id); setSaisie(''); setErr(null) }}><Trash2 size={17} /></button>
+              </div>
+              {aSuppr === e.team_id && (
+                <div className="space-y-2 rounded-2xl bg-loss/10 p-3 ring-1 ring-inset ring-loss/30">
+                  <p className="text-sm">Tout sera effacé : joueuses, agenda, messages, stats… C’est définitif.</p>
+                  <label className="label">{`Retape « ${e.name} » pour confirmer`}<input className="input mt-1" value={saisie} onChange={(ev) => setSaisie(ev.target.value)} /></label>
+                  <button className="btn w-full bg-loss text-white hover:brightness-110" disabled={saisie.trim() !== e.name} onClick={async () => {
+                    try {
+                      await supprimerEquipe(e.team_id)
+                      const reste = equipes.find((x) => x.team_id !== e.team_id)
+                      await refresh()
+                      if (reste) changerEquipe(reste.team_id)
+                      setASuppr(null)
+                    } catch { setErr("La suppression a échoué, réessaie.") }
+                  }}>Supprimer définitivement</button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {err && !form && <p role="alert" className="text-sm text-rose">{err}</p>}
       {coach && (form ? <>
         <label className="label">Nom de l’équipe<input className="input mt-1.5" maxLength={60} value={nom} onChange={(e) => setNom(e.target.value)} placeholder="U15 F, Seniors réserve…" /></label>
         {err && <p role="alert" className="text-sm text-rose">{err}</p>}

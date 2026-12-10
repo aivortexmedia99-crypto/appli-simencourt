@@ -33,3 +33,18 @@ select pg_temp.check((select role from members m join teams t on t.id = m.team_i
 select pg_temp.check((select display_name from members m join teams t on t.id = m.team_id where t.name = 'U15 F') = 'David', 'même nom affiché');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000013a1');
 select pg_temp.check((select count(*) from teams where name = 'U15 F') = 0, 'les joueuses des seniors ne voient pas la nouvelle équipe');
+
+-- Suppression : seulement une équipe qu'on a créée soi-même, et pas la dernière qui reste.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000013c0');
+select pg_temp.fails($$select supprimer_equipe('10000000-0000-0000-0000-0000000013aa')$$, 'pas_creee_par_vous', 'l''équipe d''origine ne se supprime pas');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000013a1');
+select pg_temp.fails($$select supprimer_equipe((select id from teams where name = 'U15 F'))$$, 'reserve_au_coach', 'une joueuse ne supprime rien');
+select pg_temp.as_admin();
+insert into events(team_id, kind, starts_at, location) select id, 'entrainement', now(), 'Stade' from teams where name = 'U15 F';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000013c0');
+select supprimer_equipe((select id from teams where name = 'U15 F'));
+select pg_temp.as_admin();
+select pg_temp.check((select count(*) from teams where name = 'U15 F') = 0, 'équipe supprimée');
+select pg_temp.check((select count(*) from members where user_id = '00000000-0000-0000-0000-0000000013c0') = 1, 'le coach garde son équipe d''origine');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000013c0');
+select pg_temp.fails($$update teams set creee_par = '00000000-0000-0000-0000-0000000013c0' where id = '10000000-0000-0000-0000-0000000013aa'$$, 'createur_fixe', 'impossible de se déclarer créateur après coup');
