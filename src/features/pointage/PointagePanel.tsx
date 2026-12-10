@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { useEffect, useState } from 'react'
 import { UserCheck } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
@@ -20,6 +21,7 @@ export function PointagePanel({ eventId }: { eventId: string }) {
   if (!coach || !p || p.joueuses.length === 0) return null
   const n = [...etat.values()].filter(Boolean).length
   const enregistrer = async (m: Map<string, boolean>) => {
+    vibrer('tap')
     setEtat(m); setErr(null)
     try { await pointer(eventId, p.joueuses.map((j) => ({ member_id: j.id, present: !!m.get(j.id) }))) } catch { setErr("Le pointage n'est pas passé, réessaie.") }
   }

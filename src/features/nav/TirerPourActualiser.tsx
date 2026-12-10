@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 
@@ -14,7 +15,7 @@ export function TirerPourActualiser({ children }: { children: React.ReactNode })
       onTouchStart={(e) => { depart.current = (document.scrollingElement?.scrollTop ?? 0) <= 0 ? e.touches[0].clientY : null }}
       onTouchMove={(e) => { if (depart.current !== null) setTir(Math.max(0, Math.min(140, (e.touches[0].clientY - depart.current) * 0.6))) }}
       onTouchEnd={() => {
-        if (pret) { setCle((k) => k + 1); navigator.vibrate?.(10) }
+        if (pret) { setCle((k) => k + 1); vibrer('tap') }
         depart.current = null; setTir(0)
       }}
     >

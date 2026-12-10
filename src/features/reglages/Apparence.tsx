@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Moon, Smartphone, Sun } from 'lucide-react'
 import { choisirTheme, themeChoisi, type Theme } from '../../lib/theme'
+import { activerVibrations, vibrationsActives } from '../../lib/haptique'
 
 const CHOIX: [Theme, string, typeof Sun][] = [['sombre', 'Sombre', Moon], ['clair', 'Clair', Sun], ['auto', 'Comme le téléphone', Smartphone]]
 
 /** Réglage de l'apparence, retenu sur ce téléphone. */
 export function Apparence() {
   const [t, setT] = useState<Theme>(themeChoisi())
+  const [vib, setVib] = useState(vibrationsActives())
   return (
     <div className="card space-y-3">
       <p className="display text-xl">Apparence</p>
@@ -19,6 +21,10 @@ export function Apparence() {
         ))}
       </div>
       <p className="text-xs text-mist">Le mode clair se lit mieux en plein soleil au bord du terrain.</p>
+      <label className="flex items-center justify-between pt-1">
+        <span>Vibrations</span>
+        <input type="checkbox" className="switch" aria-label="Vibrations" checked={vib} onChange={(e) => { activerVibrations(e.target.checked); setVib(e.target.checked) }} />
+      </label>
     </div>
   )
 }

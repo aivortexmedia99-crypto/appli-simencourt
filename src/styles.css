@@ -77,7 +77,7 @@
   /* Bandes de pelouse, très discrètes, pour les cartes « match ». */
   .pitch {
     background-image:
-      radial-gradient(120% 90% at 100% 0%, rgb(224 69 123 / 0.28), transparent 55%),
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-rose) 28%, transparent), transparent 55%),
       repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 28px, transparent 28px 56px),
       linear-gradient(180deg, var(--color-navy-light), var(--color-navy));
   }
@@ -93,6 +93,13 @@ html.clair .skeleton { background-image: linear-gradient(100deg, rgb(14 23 41 / 
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
 @keyframes but { 0% { opacity: 0; transform: scale(0.6) rotate(-4deg); } 12% { opacity: 1; transform: scale(1.08) rotate(2deg); } 20% { transform: scale(1) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+
+/* Transitions entre pages (avance / retour). */
+@keyframes glisse-avance { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes glisse-retour { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.page-avance { animation: glisse-avance 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.page-retour { animation: glisse-retour 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .page-avance, .page-retour { animation: none; } }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page-enter > * { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -133,7 +140,7 @@ html.clair .switch::after { background: #FFFFFF; }
 html.clair .card, html.clair .list-group { box-shadow: 0 1px 2px rgb(14 23 41 / 0.06), 0 8px 24px -16px rgb(14 23 41 / 0.25); }
 html.clair .pitch {
   background-image:
-    radial-gradient(120% 90% at 100% 0%, rgb(224 69 123 / 0.16), transparent 55%),
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--color-rose) 16%, transparent), transparent 55%),
     repeating-linear-gradient(90deg, rgb(14 23 41 / 0.025) 0 28px, transparent 28px 56px),
     linear-gradient(180deg, #FFFFFF, #F7F2EC);
 }

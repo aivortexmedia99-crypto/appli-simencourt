@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { Clock, SendHorizontal, SmilePlus, X } from 'lucide-react'
@@ -121,7 +122,7 @@ export function SalonPage() {
           const body = text.trim()
           if (!body) return
           setError(null)
-          try { await api.sendMessage(member.team_id, ch.id, body); setText(''); reload() } catch { setError("Le message n'est pas parti, réessaie.") }
+          try { await api.sendMessage(member.team_id, ch.id, body); vibrer('tap'); setText(''); reload() } catch { setError("Le message n'est pas parti, réessaie.") }
         }}>
           <label className="sr-only" htmlFor="msg">Ton message</label>
           <textarea id="msg" rows={1} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}

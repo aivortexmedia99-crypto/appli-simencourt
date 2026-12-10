@@ -1,4 +1,5 @@
 import { useVisuels } from '../features/visuels/VisuelsProvider'
+import { Illustration } from './Illustration'
 import { Link } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
 
@@ -34,7 +35,7 @@ export function SectionTitle({ children, action }: { children: React.ReactNode; 
 export function Empty({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-line px-6 py-10 text-center text-mist">
-      {icon}{children}
+      {icon ?? <Illustration />}{children}
     </div>
   )
 }

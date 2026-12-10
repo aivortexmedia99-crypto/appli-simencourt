@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { withSession, memberOf } from '../../test/session'
 import { PlusPage } from './PlusPage'
+vi.mock('../visuels/CouleurEquipe', () => ({ CouleurEquipe: () => null }))
 vi.mock('../visuels/PhotoEquipeCard', () => ({ PhotoEquipeCard: () => null }))
 vi.mock('../equipes/EquipesPanel', () => ({ EquipesPanel: () => null }))
 

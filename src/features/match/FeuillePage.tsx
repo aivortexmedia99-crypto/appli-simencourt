@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { Empty, Initials, Loading, PageHeader } from '../../ui/PageHeader'
@@ -94,6 +95,7 @@ export function FeuillePage() {
 
   /** Chaque geste est d'abord gardé sur le téléphone, affiché tout de suite, puis envoyé. */
   async function geste(op: Op) {
+    vibrer(op.type === 'ajout' && op.action.kind === 'but' ? 'succes' : 'tap')
     mettreEnFile(id, op)
     setEnAttente(fileAttente(id).length)
     if (sheet) { const m = appliquer({ sheet, actions }, [op]); setSheet(m.sheet); setActions(m.actions) }

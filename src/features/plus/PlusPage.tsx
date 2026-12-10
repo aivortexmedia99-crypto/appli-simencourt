@@ -7,6 +7,7 @@ import { Reseaux } from '../club/Reseaux'
 import { PageSupportersPanel } from '../public/PageSupportersPanel'
 import { EquipesPanel } from '../equipes/EquipesPanel'
 import { PhotoEquipeCard } from '../visuels/PhotoEquipeCard'
+import { CouleurEquipe } from '../visuels/CouleurEquipe'
 import { voitTresorerie } from '../../lib/bureau'
 
 type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
@@ -54,6 +55,7 @@ export function PlusPage() {
 
       <EquipesPanel />
       <PhotoEquipeCard />
+      <CouleurEquipe />
 
       <Group title="Le groupe" items={[
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },

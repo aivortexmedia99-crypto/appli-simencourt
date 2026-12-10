@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useState } from 'react'
 import { Image as ImageIcon } from 'lucide-react'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
@@ -63,8 +64,8 @@ export function PhotosPage() {
             </div>
           </div>
         ))}
-      {open && (
-        <div role="dialog" className="fixed inset-0 z-30 flex flex-col bg-ink/95 p-4 backdrop-blur" onClick={() => setOpen(null)}>
+      {open && createPortal(
+        <div role="dialog" className="fixed inset-0 z-50 flex flex-col bg-ink/95 p-4 backdrop-blur" onClick={() => setOpen(null)}>
           <img src={open.url} alt="Photo en grand" className="m-auto max-h-[80dvh] max-w-full object-contain" />
           <div className="flex justify-center gap-4 pt-3" onClick={(e) => e.stopPropagation()}>
             <a href={open.url} download className="btn-ghost btn-sm">Télécharger</a>
@@ -73,7 +74,8 @@ export function PhotosPage() {
             }}>Supprimer</button>}
             <button className="btn-ghost btn-sm" onClick={() => setOpen(null)}>Fermer</button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   )

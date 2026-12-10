@@ -44,3 +44,10 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000d10a2');
 select pg_temp.check((select count(*) from logos_adversaires) = 1, 'les joueuses voient les logos');
 select pg_temp.check((select photo_path from teams where id = '10000000-0000-0000-0000-0000000d10aa') like 'equipe/%', 'photo d''équipe visible');
 select pg_temp.fails($$insert into logos_adversaires(team_id, adversaire, path) values ('10000000-0000-0000-0000-0000000d10aa', 'X', 'logos/x.png')$$, '42501', 'une joueuse n''ajoute pas de logo adverse');
+
+-- Couleur par équipe (palette fixe), choisie par le coach.
+select pg_temp.as_user('00000000-0000-0000-0000-0000000d10c0');
+update teams set couleur = '#3B82F6' where id = '10000000-0000-0000-0000-0000000d10aa';
+select pg_temp.fails($$update teams set couleur = 'red; background:url(x)' where id = '10000000-0000-0000-0000-0000000d10aa'$$, '23514', 'seulement une couleur #RRGGBB');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000d10a1');
+select pg_temp.check((select couleur from teams where id = '10000000-0000-0000-0000-0000000d10aa') = '#3B82F6', 'les joueuses voient la couleur');

@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import type { Action } from './logic'
@@ -41,7 +42,7 @@ export function Celebration({ actions, nom }: { actions: Action[]; nom: (id: str
       const n = nouveauxButs(precedent.current, actions)
       if (n.length) {
         setBut(n[n.length - 1])
-        navigator.vibrate?.([120, 60, 220])
+        vibrer('but')
         try { confettis() } catch { /* pas de canvas */ }
       }
     }

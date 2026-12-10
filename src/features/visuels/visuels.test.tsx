@@ -9,7 +9,7 @@ import * as lib from '../../lib/visuels'
 vi.mock('../../lib/visuels', async (orig) => ({ ...(await orig<typeof import('../../lib/visuels')>()),
   preparerImage: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })), envoyerVisuel: vi.fn(async () => {}), enregistrerMaPhoto: vi.fn(async () => {}) }))
 
-const ctx = (m: Record<string, { url: string; logo: boolean }>) => ({ visuel: (n: string) => m[lib.cle(n)] ?? null, photoEquipe: null, recharger: vi.fn() })
+const ctx = (m: Record<string, { url: string; logo: boolean }>) => ({ visuel: (n: string) => m[lib.cle(n)] ?? null, photoEquipe: null as string | null, couleur: null, recharger: vi.fn() })
 
 test('la photo remplace les initiales, et le logo du club adverse aussi', () => {
   render(<VisuelsContext.Provider value={ctx({ [lib.cle('Léa Martin')]: { url: 'https://cdn/lea.jpg', logo: false }, [lib.cle('BARLIN AS')]: { url: 'https://cdn/barlin.png', logo: true } })}>

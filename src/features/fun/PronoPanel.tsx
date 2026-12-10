@@ -1,3 +1,4 @@
+import { vibrer } from '../../lib/haptique'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Minus, Plus, Target } from 'lucide-react'
@@ -44,7 +45,7 @@ export function PronoPanel({ eventId, opponent, startsAt }: { eventId: string; o
       </div>
       {msg && <p role="status" className="text-center text-sm">{msg}</p>}
       <button className="btn-primary w-full" onClick={async () => {
-        try { await pronostiquer(eventId, n, x); setDeja(true); setMsg(`Prono enregistré : ${n} - ${x} ✅`) } catch { setMsg("Le prono n'est pas passé (match déjà commencé ?).") }
+        try { await pronostiquer(eventId, n, x); vibrer('succes'); setDeja(true); setMsg(`Prono enregistré : ${n} - ${x} ✅`) } catch { setMsg("Le prono n'est pas passé (match déjà commencé ?).") }
       }}>{deja ? 'Modifier mon prono' : 'Valider mon prono'}</button>
       <p className="text-center text-xs text-mist">3 points pour le score exact, 1 point pour le bon résultat.</p>
     </section>
