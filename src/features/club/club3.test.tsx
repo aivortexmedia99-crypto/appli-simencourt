@@ -56,7 +56,7 @@ test('lettre aux supporters : écrire et envoyer après confirmation', async () 
 
 test('lettre : message clair si le service d’e-mail n’est pas branché', async () => {
   vi.spyOn(window, 'confirm').mockReturnValue(true)
-  vi.mocked(api.envoyerLettre).mockRejectedValueOnce(new Error('resend_manquant'))
+  vi.mocked(api.envoyerLettre).mockRejectedValueOnce(new Error('email_manquant'))
   render(withSession(<LettrePage />, { member: memberOf('coach') }))
   await userEvent.type(await screen.findByLabelText('Objet'), 'x')
   await userEvent.type(screen.getByLabelText('Message'), 'y')

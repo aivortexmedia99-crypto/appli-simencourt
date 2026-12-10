@@ -1,20 +1,21 @@
-import { construireLots } from './lettre.ts'
+import { construireEnvois } from './lettre.ts'
 
 const lettre = { sujet: 'Les news', contenu: 'Bonjour à tous !\n\nOn joue <samedi> & dimanche.', club: 'Simencourt Féminin FC' }
+const exp = { name: 'Simencourt Féminin FC', email: 'club@exemple.fr' }
 
-test('un e-mail par abonné, lien de désinscription personnel, texte échappé', () => {
-  const lots = construireLots(lettre, [{ email: 'a@b.fr', jeton: 'j1' }], 'https://app.fr', 'Club <x@y.fr>')
-  expect(lots).toHaveLength(1)
-  const e = lots[0][0]
-  expect(e).toMatchObject({ from: 'Club <x@y.fr>', to: ['a@b.fr'], subject: 'Les news' })
-  expect(e.html).toContain('<p>Bonjour à tous !</p>')
-  expect(e.html).toContain('&lt;samedi&gt; &amp; dimanche')
-  expect(e.html).toContain('https://app.fr/desabonner/j1')
-  expect(e.text).toContain('https://app.fr/desabonner/j1')
-  expect(e.headers['List-Unsubscribe']).toBe('<https://app.fr/desabonner/j1>')
+test('format Brevo : un message, une version par abonné avec son lien de désinscription', () => {
+  const [e] = construireEnvois(lettre, [{ email: 'a@b.fr', jeton: 'j1' }], 'https://app.fr', exp)
+  expect(e.sender).toEqual(exp)
+  expect(e.subject).toBe('Les news')
+  expect(e.htmlContent).toContain('<p>Bonjour à tous !</p>')
+  const v = e.messageVersions[0]
+  expect(v.to).toEqual([{ email: 'a@b.fr' }])
+  expect(v.htmlContent).toContain('&lt;samedi&gt; &amp; dimanche')
+  expect(v.htmlContent).toContain('https://app.fr/desabonner/j1')
+  expect(v.textContent).toContain('https://app.fr/desabonner/j1')
 })
 
-test('lots de 100 au plus', () => {
-  const abonnes = Array.from({ length: 250 }, (_, i) => ({ email: `f${i}@b.fr`, jeton: `j${i}` }))
-  expect(construireLots(lettre, abonnes, 'https://app.fr', 'x').map((l) => l.length)).toEqual([100, 100, 50])
+test('appels de 500 destinataires au plus', () => {
+  const abonnes = Array.from({ length: 2500 }, (_, i) => ({ email: `f${i}@b.fr`, jeton: `j${i}` }))
+  expect(construireEnvois(lettre, abonnes, 'https://app.fr', exp).map((e) => e.messageVersions.length)).toEqual([500, 500, 500, 500, 500])
 })

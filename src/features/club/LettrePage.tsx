@@ -5,7 +5,7 @@ import { Empty, PageHeader } from '../../ui/PageHeader'
 import { creerLettre, envoyerLettre, listLettres, nbAbonnes, type LettreEnvoyee } from './api'
 
 const ERREURS: Record<string, string> = {
-  resend_manquant: 'Le service d’envoi d’e-mails n’est pas encore branché : demande à Claude de le configurer avec ta clé Resend.',
+  email_manquant: 'Le service d’envoi d’e-mails n’est pas encore branché : il manque la clé Brevo.',
   aucun_abonne: 'Personne n’est encore inscrit à la lettre.',
   reserve_au_coach: 'Réservé aux coachs.',
 }
