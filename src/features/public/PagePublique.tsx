@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { formatKickoff } from '../../lib/dates'
 import { Empty, Initials, Loading } from '../../ui/PageHeader'
@@ -189,6 +189,9 @@ const MESSAGES_ERREUR: Record<string, string> = {
 
 /** Formulaire de recrutement, sans compte : la demande arrive au coach. */
 function ViensEssayer({ slug }: { slug: string }) {
+  const [params] = useSearchParams()
+  const m = params.get('marraine')
+  const marraine = m && /^[0-9a-f-]{36}$/i.test(m) ? m : null
   const [f, setF] = useState({ prenom: '', nom: '', contact: '', poste: '', message: '', consentement: false })
   const [piege, setPiege] = useState('')
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'merci'>('saisie')
@@ -201,8 +204,9 @@ function ViensEssayer({ slug }: { slug: string }) {
   )
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   return (
-    <section className="card space-y-3">
+    <section id="viens-essayer" className="card space-y-3">
       <p className="eyebrow">Rejoindre l’équipe</p>
+      {marraine && <p className="rounded-xl bg-rose/15 px-3 py-2 text-sm">💜 Une joueuse de l’équipe t’a invitée : on a hâte de te rencontrer !</p>}
       <h3 className="display text-3xl">Viens essayer !</h3>
       <p className="text-sm text-white/85">Débutante ou confirmée, viens t’entraîner avec nous un mercredi ou un vendredi soir.</p>
       <div className="grid grid-cols-2 gap-2">
@@ -225,7 +229,7 @@ function ViensEssayer({ slug }: { slug: string }) {
         if (!f.prenom.trim() || !f.contact.trim()) { setErr('Indique ton prénom et un moyen de te contacter.'); return }
         if (!f.consentement) { setErr(MESSAGES_ERREUR.consentement_requis); return }
         setEtat('envoi'); setErr(null)
-        try { await postuler(slug, f); setEtat('merci') }
+        try { await postuler(slug, f, marraine); setEtat('merci') }
         catch (e) { setEtat('saisie'); setErr(MESSAGES_ERREUR[(e as Error).message] ?? "L'envoi a échoué, réessaie.") }
       }}>Envoyer ma demande</button>
     </section>

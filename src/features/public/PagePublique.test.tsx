@@ -60,7 +60,7 @@ test('calendrier complet par mois, sponsors et formulaire « Viens essayer »', 
   await userEvent.selectOptions(screen.getByLabelText('Poste'), 'Milieu')
   await userEvent.click(screen.getByLabelText(/J’accepte que le club me recontacte/))
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }))
-  expect(api.postuler).toHaveBeenCalledWith('simencourt', { prenom: 'Camille', nom: '', contact: '06 12 34 56 78', poste: 'Milieu', message: '', consentement: true })
+  expect(api.postuler).toHaveBeenCalledWith('simencourt', { prenom: 'Camille', nom: '', contact: '06 12 34 56 78', poste: 'Milieu', message: '', consentement: true }, null)
   expect(await screen.findByText(/Merci Camille/)).toBeInTheDocument()
 })
 
@@ -82,4 +82,15 @@ test('supporters : prono, temps forts et livre d’or', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Laisser mon message' }))
   expect(api.laisserMessage).toHaveBeenCalledWith('simencourt', 'Mamie', 'Bravo les filles')
   expect(await screen.findByText(/Merci ! Ton message apparaîtra/)).toBeInTheDocument()
+})
+
+test('« Viens essayer » via le lien d’une marraine', async () => {
+  vi.mocked(api.getPagePublique).mockResolvedValue(page as any)
+  render(<MemoryRouter initialEntries={['/club/simencourt?marraine=11111111-2222-3333-4444-555555555555']}><Routes><Route path="/club/:slug" element={<PagePublique />} /></Routes></MemoryRouter>)
+  expect(await screen.findByText(/Une joueuse de l’équipe t’a invitée/)).toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('Prénom'), 'Jade')
+  await userEvent.type(screen.getByLabelText('Téléphone ou e-mail'), '06 12 34 56 70')
+  await userEvent.click(screen.getByLabelText(/J’accepte que le club me recontacte/))
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }))
+  expect(api.postuler).toHaveBeenLastCalledWith('simencourt', expect.objectContaining({ prenom: 'Jade' }), '11111111-2222-3333-4444-555555555555')
 })

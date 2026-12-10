@@ -30,3 +30,11 @@ test('rubrique santé, et la boîte des signalements pour la référente seuleme
   render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
   expect(await screen.findByRole('link', { name: /Signalements reçus/ })).toBeInTheDocument()
 })
+
+test('joueuses : parrainage, guide, et le cycle seulement pour les joueuses', () => {
+  const { unmount } = render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
+  for (const l of ['Parrainage', 'Guide des nouvelles', 'Mon cycle']) expect(screen.getByRole('link', { name: new RegExp(l) })).toBeInTheDocument()
+  unmount()
+  render(withSession(<PlusPage />, { member: memberOf('parent') }))
+  expect(screen.queryByRole('link', { name: /Mon cycle/ })).not.toBeInTheDocument()
+})

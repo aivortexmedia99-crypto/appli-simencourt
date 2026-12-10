@@ -58,6 +58,8 @@ export const db = {
   blessures: [{ id: 'b1', member_id: 'm3', zone: 'cheville', description: 'Entorse sur un appui à l’entraînement', debut: day(-6).slice(0, 10), etape: 'soins', retour_prevu: day(10).slice(0, 10) }], message_reactions: [],
 }
 export const rpcs = {
+  mon_parrainage: [{ accueillies: 1, en_attente: 1 }],
+  marraines: [{ member_id: 'm2', n: 2 }, { member_id: 'm1', n: 1 }],
   blessees_actives: [{ member_id: 'm3', zone: 'cheville', etape: 'soins', retour_prevu: null }],
   mes_signalements_recus: [{ id: 'sg1', categorie: 'propos', message: 'Des remarques sur notre tenue de la part d’un dirigeant adverse, dimanche dernier.', auteur: null, traite: false, created_at: day(-2) }],
   page_publique: {

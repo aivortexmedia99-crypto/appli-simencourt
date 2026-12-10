@@ -24,8 +24,8 @@ export const logoUrl = (path: string) => supabase.storage.from('sponsors').getPu
 
 export type Demande = { prenom: string; nom: string; contact: string; poste: string; message: string; consentement: boolean }
 /** « Viens essayer » : demande envoyée au coach (sans compte). */
-export async function postuler(slug: string, d: Demande): Promise<void> {
-  const { error } = await supabase.rpc('postuler', { p_slug: slug, p_prenom: d.prenom, p_nom: d.nom, p_contact: d.contact, p_poste: d.poste, p_message: d.message, p_consentement: d.consentement })
+export async function postuler(slug: string, d: Demande, marraine: string | null = null): Promise<void> {
+  const { error } = await supabase.rpc('postuler', { p_slug: slug, p_prenom: d.prenom, p_nom: d.nom, p_contact: d.contact, p_poste: d.poste, p_message: d.message, p_consentement: d.consentement, p_marraine: marraine })
   if (error) throw new Error(error.message)
 }
 

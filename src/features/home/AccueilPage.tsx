@@ -1,3 +1,4 @@
+import { CarteBienvenue } from '../joueuses/CarteBienvenue'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { CalendarDays, ChevronRight, Clock, MapPin, Megaphone, Settings } from 'lucide-react'
@@ -66,6 +67,7 @@ export function AccueilPage() {
         </Link>
       </header>
       <BandeauInstallation />
+      <CarteBienvenue />
 
       <section className="pitch overflow-hidden rounded-[2rem] p-6 ring-1 ring-inset ring-line">
         {next === undefined ? <div className="h-40 animate-pulse" aria-label="Chargement…" /> : next === null ? (

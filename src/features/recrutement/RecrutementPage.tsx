@@ -31,6 +31,7 @@ export function RecrutementPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{[c.prenom, c.nom].filter(Boolean).join(' ')}</span>
                   <span className="block text-xs text-mist">{jour(c.created_at)}{c.poste ? ` · ${c.poste}` : ''}</span>
+                  {c.marraine && <span className="block truncate text-xs font-semibold text-rose">{`🤝 Invitée par ${c.marraine}`}</span>}
                 </span>
                 <label className="flex shrink-0 flex-col items-center gap-1 text-[11px] text-mist">
                   <input type="checkbox" className="switch" aria-label={`Traitée — ${c.prenom}`} checked={c.traitee}

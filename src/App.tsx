@@ -1,4 +1,7 @@
 import { Routes, Route, Navigate, Link } from 'react-router'
+import { CyclePage } from './features/joueuses/CyclePage'
+import { ParrainagePage } from './features/joueuses/ParrainagePage'
+import { BienvenuePage } from './features/joueuses/BienvenuePage'
 import { BlessuresPage } from './features/sante/BlessuresPage'
 import { EchauffementPage } from './features/sante/EchauffementPage'
 import { SignalerPage, SignalementsPage } from './features/sante/SignalerPage'
@@ -107,6 +110,9 @@ export function AppRoutes() {
       <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />
       <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
       <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
+      <Route path="/cycle" element={<AppPage><CyclePage /></AppPage>} />
+      <Route path="/parrainage" element={<AppPage><ParrainagePage /></AppPage>} />
+      <Route path="/bienvenue" element={<AppPage><BienvenuePage /></AppPage>} />
       <Route path="/blessures" element={<AppPage><BlessuresPage /></AppPage>} />
       <Route path="/echauffement" element={<AppPage><EchauffementPage /></AppPage>} />
       <Route path="/signaler" element={<AppPage><SignalerPage /></AppPage>} />

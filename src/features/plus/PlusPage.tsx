@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, Moon, Sparkles, Heart, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -64,6 +64,8 @@ export function PlusPage() {
 
       <Group title="Le groupe" items={[
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
+        ...(member.role !== 'parent' ? [{ to: '/parrainage', Icon: Heart, label: 'Parrainage', desc: 'Fais venir une copine, deviens marraine' }] : []),
+        { to: '/bienvenue', Icon: Sparkles, label: 'Guide des nouvelles', desc: 'Les premiers pas au club' },
         { to: '/stats', Icon: BarChart3, label: 'Stats des joueuses', desc: 'Tableau d’honneur, badges, présence' },
         { to: '/defis', Icon: Target, label: 'Défis et pronos', desc: 'Objectifs d’équipe et classement des pronostiqueurs' },
         { to: '/bilan', Icon: FileText, label: 'Bilan de saison', desc: 'Résultats, classement, à imprimer en PDF' },
@@ -71,6 +73,7 @@ export function PlusPage() {
       ]} />
       <Group title="Santé et bien-être" items={[
         { to: '/blessures', Icon: HeartPulse, label: 'Santé', desc: member.role === 'coach' ? 'Blessées, reprises et contacts d’urgence' : 'Déclarer une blessure, suivre sa reprise' },
+        ...(member.role === 'joueuse' ? [{ to: '/cycle', Icon: Moon, label: 'Mon cycle', desc: 'Privé, reste sur ton téléphone' }] : []),
         { to: '/echauffement', Icon: Flame, label: 'Échauffement anti-blessures', desc: '20 minutes guidées, 2 fois par semaine' },
         { to: '/signaler', Icon: ShieldAlert, label: 'Signaler', desc: 'Un problème ? En parler en toute confidentialité' },
         ...(referente ? [{ to: '/signalements', Icon: Inbox, label: 'Signalements reçus', desc: 'Tu es la référente du club' }] : []),
