@@ -70,3 +70,10 @@ test('désinscription en un clic', async () => {
   expect(api.seDesabonner).toHaveBeenCalledWith('11111111-2222-3333-4444-555555555555')
   expect(await screen.findByText(/plus de lettre/)).toBeInTheDocument()
 })
+
+test('lettre : envoi bloqué tant que personne n’est inscrit', async () => {
+  vi.mocked(api.nbAbonnes).mockResolvedValueOnce(0)
+  render(withSession(<LettrePage />, { member: memberOf('coach') }))
+  expect(await screen.findByText(/Personne n’est encore inscrit/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Envoyer la lettre' })).toBeDisabled()
+})

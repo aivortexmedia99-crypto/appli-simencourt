@@ -34,8 +34,9 @@ export function LettrePage() {
       <div className="card space-y-3">
         <label className="label">Objet<input className="input mt-1.5" maxLength={120} value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder="Les news de décembre" /></label>
         <label className="label">Message<textarea className="input mt-1.5 resize-y" rows={8} maxLength={10000} value={contenu} onChange={(e) => setContenu(e.target.value)} placeholder="Résultats, prochains matchs, événements…" /></label>
+        {nb === 0 && <p className="rounded-xl bg-white/[0.05] px-3 py-2 text-sm">Personne n’est encore inscrit. Les supporters s’inscrivent en bas de la page supporters, dans « Les nouvelles par e-mail ».</p>}
         {etat && <p role={etat.ok ? 'status' : 'alert'} className={`text-sm ${etat.ok ? '' : 'text-rose'}`}>{etat.texte}</p>}
-        <button className="btn-primary w-full" disabled={envoi} onClick={async () => {
+        <button className="btn-primary w-full" disabled={envoi || !nb} onClick={async () => {
           if (!sujet.trim() || !contenu.trim()) { setEtat({ ok: false, texte: 'Il faut un objet et un message.' }); return }
           if (!window.confirm(`Envoyer « ${sujet.trim()} » à ${nb ?? 0} abonné(s) ? L’envoi est définitif.`)) return
           setEnvoi(true); setEtat(null)
