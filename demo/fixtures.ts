@@ -57,6 +57,7 @@ export const db = {
   ], compositions: [], invites: [], emergency_contacts: [{ member_id: 'm0', nom: 'Paul Sebille', tel: '06 11 22 33 44', lien: 'Frère', infos: null }, { member_id: 'm2', nom: 'Nadine D.', tel: '06 98 76 54 32', lien: 'Mère', infos: 'Asthme : Ventoline dans le sac' }],
   actus: [{ id: 'ac1', team_id: T, titre: 'Tournoi de Noël le 20 décembre', texte: 'Venez nombreux au stade : buvette, tombola et match des mamans !', publiee: true, created_at: day(-2) }],
   lettres: [{ id: 'le1', team_id: T, sujet: 'Les news de novembre', envoyee_le: day(-10), nb_envois: 38 }],
+  objectifs: [{ id: 'o1', member_id: 'm1', texte: 'Réussir 20 jongles d’affilée', echeance: '2027-03-01', atteint: false, commentaire_coach: 'Super idée, travaille aussi le pied gauche', created_at: day(-5) }, { id: 'o2', member_id: 'm1', texte: 'Venir à 8 entraînements sur 10', echeance: null, atteint: true, commentaire_coach: null, created_at: day(-20) }],
   blessures: [{ id: 'b1', member_id: 'm3', zone: 'cheville', description: 'Entorse sur un appui à l’entraînement', debut: day(-6).slice(0, 10), etape: 'soins', retour_prevu: day(10).slice(0, 10) }], message_reactions: [],
 }
 export const rpcs = {

@@ -8,7 +8,7 @@ import { getCompo } from '../compo/api'
 export function PrepareSheet({ ev, teamId, onCreated }: { ev: api.EventLite; teamId: string; onCreated: () => void }) {
   const [players, setPlayers] = useState<api.Player[]>([])
   const [roles, setRoles] = useState<Record<string, 'tit' | 'rempl' | 'non'>>({})
-  const [duree, setDuree] = useState(ev.format === 'a8' ? 80 : 90)
+  const [duree, setDuree] = useState(ev.format === 'a8' ? 70 : 90) // District Artois, seniors F à 8 : 2 × 35 min
   const [comp, setComp] = useState<api.CompMatchChoice[]>([])
   const [compId, setCompId] = useState('')
   const [error, setError] = useState<string | null>(null)

@@ -47,3 +47,8 @@ test('actus pour tous, lettre aux supporters pour le coach', () => {
   render(withSession(<PlusPage />, { member: memberOf('coach') }))
   expect(screen.getByRole('link', { name: /Lettre aux supporters/ })).toBeInTheDocument()
 })
+
+test('progrès : quiz, objectifs, fiches par poste', () => {
+  render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
+  for (const l of ['Quiz des règles', 'Objectifs', 'Fiches par poste']) expect(screen.getByRole('link', { name: new RegExp('^' + l) })).toBeInTheDocument()
+})

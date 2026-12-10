@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, Moon, Sparkles, Heart, Newspaper, Send, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, Moon, Sparkles, Heart, Newspaper, Send, Brain, Goal, ClipboardList, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -70,6 +70,11 @@ export function PlusPage() {
         { to: '/defis', Icon: Target, label: 'Défis et pronos', desc: 'Objectifs d’équipe et classement des pronostiqueurs' },
         { to: '/bilan', Icon: FileText, label: 'Bilan de saison', desc: 'Résultats, classement, à imprimer en PDF' },
         ...(member.role === 'coach' ? [{ to: '/licences', Icon: BadgeCheck, label: 'Licences', desc: 'Licences et certificats médicaux' }, { to: '/exercices', Icon: Dumbbell, label: 'Exercices', desc: 'Bibliothèque pour préparer les séances' }, { to: '/recrutement', Icon: UserPlus, label: 'Recrutement', desc: 'Demandes « Viens essayer » de la page supporters' }] : []),
+      ]} />
+      <Group title="Progresser" items={[
+        { to: '/quiz', Icon: Brain, label: 'Quiz des règles', desc: 'Foot à 8, règlement du District Artois' },
+        ...(member.role !== 'parent' ? [{ to: '/objectifs', Icon: Goal, label: 'Objectifs', desc: member.role === 'coach' ? 'Suivre les objectifs des joueuses' : 'Mes objectifs perso, suivis par le coach' }] : []),
+        { to: '/postes', Icon: ClipboardList, label: 'Fiches par poste', desc: 'Rôle, qualités et exercices à faire seule' },
       ]} />
       <Group title="Santé et bien-être" items={[
         { to: '/blessures', Icon: HeartPulse, label: 'Santé', desc: member.role === 'coach' ? 'Blessées, reprises et contacts d’urgence' : 'Déclarer une blessure, suivre sa reprise' },

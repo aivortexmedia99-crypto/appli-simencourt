@@ -1,4 +1,7 @@
 import { Routes, Route, Navigate, Link } from 'react-router'
+import { QuizPage } from './features/progres/QuizPage'
+import { ObjectifsPage } from './features/progres/ObjectifsPage'
+import { PostesPage } from './features/progres/PostesPage'
 import { RecuPage } from './features/club/RecuPage'
 import { ActusPage } from './features/club/ActusPage'
 import { LettrePage } from './features/club/LettrePage'
@@ -115,6 +118,9 @@ export function AppRoutes() {
       <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />
       <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
       <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
+      <Route path="/quiz" element={<AppPage><QuizPage /></AppPage>} />
+      <Route path="/objectifs" element={<AppPage><ObjectifsPage /></AppPage>} />
+      <Route path="/postes" element={<AppPage><PostesPage /></AppPage>} />
       <Route path="/recu/:id" element={<AppPage><RecuPage /></AppPage>} />
       <Route path="/actus" element={<AppPage><ActusPage /></AppPage>} />
       <Route path="/lettre" element={<AppPage><LettrePage /></AppPage>} />
