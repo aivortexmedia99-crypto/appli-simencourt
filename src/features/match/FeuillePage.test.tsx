@@ -4,6 +4,7 @@ import { withSession, memberOf } from '../../test/session'
 import { FeuillePage } from './FeuillePage'
 import * as api from './api'
 
+vi.mock('./RapportCoach', () => ({ RapportCoach: () => null }))
 vi.mock('./api', () => ({
   getSheet: vi.fn(), listLineup: vi.fn(), listActions: vi.fn(), addAction: vi.fn(), deleteAction: vi.fn(),
   setStatus: vi.fn(), terminer: vi.fn(), subscribeMatch: vi.fn(() => () => {}), createSheet: vi.fn(),
@@ -58,4 +59,35 @@ test('une joueuse suit le score sans boutons de saisie', async () => {
   expect(await screen.findByText('1 - 0')).toBeInTheDocument()
   expect(screen.getAllByRole('listitem').some((li) => /^12'⚽ Léa M\./.test(li.textContent ?? ''))).toBe(true)
   expect(screen.queryByRole('button', { name: '⚽ But Simencourt' })).not.toBeInTheDocument()
+})
+
+test('sans réseau, le but s’affiche quand même et part au retour du réseau', async () => {
+  localStorage.clear()
+  vi.mocked(api.addAction).mockRejectedValueOnce(new Error('TypeError: Failed to fetch'))
+  render(page('arbitre'))
+  await userEvent.click(await screen.findByRole('button', { name: '⚽ But Simencourt' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Léa M.' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Sans passe' }))
+  expect(await screen.findByText(/Hors connexion : 1 action en attente/)).toBeInTheDocument()
+  expect(screen.getByText('⚽ Léa M.')).toBeInTheDocument()
+  expect(screen.getByText('1 - 0')).toBeInTheDocument()
+  // Le serveur garde ce qu'il reçoit.
+  vi.mocked(api.listActions).mockImplementation(async () => [...new Map(vi.mocked(api.addAction).mock.calls.map((c) => [(c[0] as any).id, c[0] as any])).values()])
+  window.dispatchEvent(new Event('online'))
+  expect(await screen.findByText('⚽ Léa M.')).toBeInTheDocument()
+  await vi.waitFor(() => expect(screen.queryByText(/Hors connexion/)).not.toBeInTheDocument())
+  expect(api.addAction).toHaveBeenCalledTimes(2)
+})
+
+test('la feuille s’ouvre sans réseau avec le dernier état connu', async () => {
+  localStorage.clear()
+  const { unmount } = render(page('arbitre'))
+  expect(await screen.findByRole('button', { name: '⚽ But Simencourt' })).toBeInTheDocument()
+  unmount()
+  vi.mocked(api.getSheet).mockRejectedValue(new Error('TypeError: Failed to fetch'))
+  vi.mocked(api.getEventLite).mockRejectedValue(new Error('TypeError: Failed to fetch'))
+  vi.mocked(api.listPlayers).mockRejectedValue(new Error('TypeError: Failed to fetch'))
+  render(page('arbitre'))
+  expect(await screen.findByRole('button', { name: '⚽ But Simencourt' })).toBeInTheDocument()
+  expect(screen.getByText('Labourse RC')).toBeInTheDocument()
 })

@@ -5,6 +5,11 @@ export type PagePublic = {
   equipe: string; poule: string | null; prochain: MatchPublic | null; a_venir: MatchPublic[]
   resultats: { starts_at: string | null; home: string; away: string; home_score: number; away_score: number }[]
   classement: { rang: number; name: string; is_us: boolean; pts: number; j: number; diff: number }[]
+  direct?: Direct | null
+}
+export type Direct = {
+  opponent: string | null; is_home: boolean | null; statut: 'premiere' | 'mi_temps' | 'seconde' | 'termine'
+  period_started_at: string | null; duree: number; nous: number; adverse: number; buts: { minute: number; nous: boolean; nom: string | null }[]
 }
 
 export async function getPagePublique(slug: string): Promise<PagePublic | null> {

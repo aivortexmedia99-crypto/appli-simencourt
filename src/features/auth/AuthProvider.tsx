@@ -20,8 +20,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadMember = useCallback(async (s: Session | null) => {
     if (!s) { setMember(null); return }
-    const { data } = await supabase.from('members_public').select('id, team_id, user_id, role, display_name, bureau')
+    const cle = 'membre-' + s.user.id
+    const { data, error } = await supabase.from('members_public').select('id, team_id, user_id, role, display_name, bureau')
       .eq('user_id', s.user.id).limit(1).maybeSingle()
+    if (error) {
+      // Pas de réseau (au stade…) : on garde le dernier profil connu pour que l'appli reste utilisable.
+      try { const c = localStorage.getItem(cle); setMember(c ? (JSON.parse(c) as Member) : null) } catch { setMember(null) }
+      return
+    }
+    try { if (data) localStorage.setItem(cle, JSON.stringify(data)); else localStorage.removeItem(cle) } catch { /* stockage indisponible */ }
     setMember((data as Member) ?? null)
   }, [])
 

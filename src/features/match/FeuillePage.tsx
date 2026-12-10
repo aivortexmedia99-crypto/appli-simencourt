@@ -9,6 +9,9 @@ import { PrepareSheet } from './PrepareSheet'
 import { VotePanel } from '../vote/VotePanel'
 import { AfficheResultatButton } from '../affiches/AfficheButtons'
 import { RessentiPanel } from '../honneur/RessentiPanel'
+import { RapportCoach } from './RapportCoach'
+import { CloudOff } from 'lucide-react'
+import { appliquer, envoyer, fileAttente, garderCopie, lireCopie, mettreEnFile, type Op } from './offline'
 
 type Step =
   | { t: 'but_nous' } | { t: 'passe'; buteuse: string }
@@ -41,19 +44,59 @@ export function FeuillePage() {
   const [error, setError] = useState<string | null>(null)
   const canScore = member?.role === 'coach' || member?.role === 'arbitre'
 
+  const [enAttente, setEnAttente] = useState(() => fileAttente(id).length)
+  type Copie = { ev: api.EventLite | null; players: api.Player[]; sheet: Sheet | null; lineup: Lineup[]; actions: Action[] }
+
+  /** État du serveur + gestes pas encore envoyés ; sans réseau, dernier état connu. */
   const reload = useCallback(async () => {
-    const [s, l, a] = await Promise.all([api.getSheet(id), api.listLineup(id), api.listActions(id)])
-    setSheet(s); setLineup(l); setActions(a)
+    const file = fileAttente(id)
+    setEnAttente(file.length)
+    try {
+      const [s, l, a] = await Promise.all([api.getSheet(id), api.listLineup(id), api.listActions(id)])
+      const c = lireCopie<Copie>(id)
+      garderCopie(id, { ...c, sheet: s, lineup: l, actions: a })
+      const m = s ? appliquer({ sheet: s, actions: a }, file) : null
+      setSheet(m ? m.sheet : s); setLineup(l); setActions(m ? m.actions : a)
+    } catch {
+      const c = lireCopie<Copie>(id)
+      if (c?.sheet) { const m = appliquer({ sheet: c.sheet, actions: c.actions }, file); setSheet(m.sheet); setLineup(c.lineup); setActions(m.actions) }
+      else setSheet((x) => (x === undefined ? null : x))
+    }
   }, [id])
 
+  const vider = useCallback(async () => {
+    if (fileAttente(id).length === 0) return
+    const r = await envoyer(id, {
+      ajout: (a) => api.addAction(a), suppression: (x) => api.deleteAction(x),
+      statut: (st, at) => api.setStatus(id, st, at), terminer: () => api.terminer(id),
+    })
+    if (r.rejetees) setError(`${r.rejetees} action${r.rejetees > 1 ? 's ont' : ' a'} été refusée${r.rejetees > 1 ? 's' : ''} par le serveur.`)
+    await reload()
+  }, [id, reload])
+
   useEffect(() => {
-    api.getEventLite(id).then(setEv)
-    if (member) api.listPlayers(member.team_id).then(setPlayers)
-    reload()
+    api.getEventLite(id).then((e) => { setEv(e); garderCopie(id, { ...lireCopie<Copie>(id), ev: e }) })
+      .catch(() => setEv(lireCopie<Copie>(id)?.ev ?? null))
+    if (member) api.listPlayers(member.team_id).then((p) => { setPlayers(p); garderCopie(id, { ...lireCopie<Copie>(id), players: p }) })
+      .catch(() => setPlayers(lireCopie<Copie>(id)?.players ?? []))
+    reload().then(vider)
     const stop = api.subscribeMatch(id, reload)
     const t = setInterval(() => setNow(new Date()), 15000)
-    return () => { stop(); clearInterval(t) }
-  }, [id, member, reload])
+    const relance = setInterval(vider, 20000)
+    const enLigne = () => { vider() }
+    window.addEventListener('online', enLigne)
+    return () => { stop(); clearInterval(t); clearInterval(relance); window.removeEventListener('online', enLigne) }
+  }, [id, member, reload, vider])
+
+  /** Chaque geste est d'abord gardé sur le téléphone, affiché tout de suite, puis envoyé. */
+  async function geste(op: Op) {
+    mettreEnFile(id, op)
+    setEnAttente(fileAttente(id).length)
+    if (sheet) { const m = appliquer({ sheet, actions }, [op]); setSheet(m.sheet); setActions(m.actions) }
+    await vider()
+  }
+  const nouvelId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)))
 
   const name = useMemo(() => new Map(players.map((p) => [p.id, p.display_name])), [players])
   const field = useMemo(() => onField(lineup, actions), [lineup, actions])
@@ -72,12 +115,10 @@ export function FeuillePage() {
 
   async function save(a: Partial<api.NewAction>) {
     setError(null); setStep(null); setOppNum('')
-    try {
-      await api.addAction({ event_id: id, side: 'nous', kind: 'but', minute: Math.max(1, minute), member_id: null, assist_member_id: null,
-        member_out_id: null, opp_number: null, opp_name: null, ...a })
-      await reload()
-    } catch { setError("L'action n'est pas passée, réessaie.") }
+    await geste({ type: 'ajout', action: { id: nouvelId(), created_at: new Date().toISOString(), event_id: id, side: 'nous', kind: 'but', minute: Math.max(1, minute),
+      member_id: null, assist_member_id: null, member_out_id: null, opp_number: null, opp_name: null, ...a } as Action })
   }
+  const statut = (st: Sheet['status']) => geste({ type: 'statut', status: st, at: new Date().toISOString() })
 
   const label = (a: Action) => {
     const who = a.side === 'nous' ? (a.member_id ? name.get(a.member_id) ?? '?' : CLUB_NAME) : `${ev.opponent ?? 'Adversaire'}${a.opp_number != null ? ' n°' + a.opp_number : ''}`
@@ -97,6 +138,12 @@ export function FeuillePage() {
   return (
     <div className="space-y-4">
       <PageHeader back kicker="Feuille de match" />
+      {enAttente > 0 && (
+        <p role="status" className="-mt-2 flex items-center gap-2 rounded-2xl bg-draw/15 px-4 py-3 text-sm text-draw ring-1 ring-inset ring-draw/30">
+          <CloudOff size={17} className="shrink-0" />
+          {`Hors connexion : ${enAttente} action${enAttente > 1 ? 's' : ''} en attente, envoi automatique dès que le réseau revient.`}
+        </p>
+      )}
       <section className="pitch -mt-4 rounded-[2rem] px-5 py-6 text-center ring-1 ring-inset ring-line">
         <div className="flex items-center justify-center gap-2">
           {live && <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose" /></span>}
@@ -112,7 +159,7 @@ export function FeuillePage() {
 
       {canScore && sheet.status !== 'termine' && (
         <section className="space-y-3">
-          {sheet.status === 'avant' && <button className="btn-primary w-full py-4 text-lg" onClick={() => api.setStatus(id, 'premiere').then(reload)}>Coup d'envoi</button>}
+          {sheet.status === 'avant' && <button className="btn-primary w-full py-4 text-lg" onClick={() => statut('premiere')}>Coup d'envoi</button>}
           {live && !step && (
             <div className="grid grid-cols-2 gap-2">
               <button className={`${btn} bg-win py-5 text-ink`} onClick={() => setStep({ t: 'but_nous' })}>⚽ But Simencourt</button>
@@ -150,21 +197,22 @@ export function FeuillePage() {
           )}
           {error && <p role="alert" className="text-sm text-rose">{error}</p>}
           {actions.length > 0 && !step && (
-            <button className="w-full py-2 text-sm text-mist underline-offset-4 hover:text-white hover:underline" onClick={async () => { await api.deleteAction(actions[actions.length - 1].id); reload() }}>
+            <button className="w-full py-2 text-sm text-mist underline-offset-4 hover:text-white hover:underline" onClick={() => geste({ type: 'suppression', id: actions[actions.length - 1].id })}>
               Annuler la dernière action
             </button>
           )}
-          {sheet.status === 'premiere' && <button className="btn-ghost w-full" onClick={() => api.setStatus(id, 'mi_temps').then(reload)}>Mi-temps</button>}
-          {sheet.status === 'mi_temps' && <button className="btn-primary w-full" onClick={() => api.setStatus(id, 'seconde').then(reload)}>Reprise (2e mi-temps)</button>}
+          {sheet.status === 'premiere' && <button className="btn-ghost w-full" onClick={() => statut('mi_temps')}>Mi-temps</button>}
+          {sheet.status === 'mi_temps' && <button className="btn-primary w-full" onClick={() => statut('seconde')}>Reprise (2e mi-temps)</button>}
           {sheet.status === 'seconde' && (
             <button className="btn-ghost w-full" onClick={async () => {
               if (!window.confirm('Siffler la fin du match ? Le score sera enregistré.')) return
-              await api.terminer(id); reload()
+              await geste({ type: 'terminer' })
             }}>Fin du match</button>
           )}
         </section>
       )}
 
+      {member?.role === 'coach' && <RapportCoach eventId={id} />}
       {sheet.status === 'termine' && <AfficheResultatButton event={ev} actions={actions} names={name} />}
       {sheet.status === 'termine' && <RessentiPanel eventId={id} lineup={lineup.map((l) => l.member_id)} names={name} />}
       {sheet.status === 'termine' && (

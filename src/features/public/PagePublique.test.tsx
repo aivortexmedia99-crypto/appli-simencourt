@@ -29,3 +29,19 @@ test('page fermée ou inconnue', async () => {
   show()
   expect(await screen.findByText("Cette page n'est pas disponible.")).toBeInTheDocument()
 })
+
+test('score en direct avec les buteuses, rafraîchi tout seul', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const direct = { opponent: 'Barlin AS', is_home: true, statut: 'premiere', period_started_at: new Date(Date.now() - 19 * 60000).toISOString(), duree: 80,
+    nous: 1, adverse: 0, buts: [{ minute: 12, nous: true, nom: 'Léa' }] }
+  vi.mocked(api.getPagePublique).mockResolvedValue({ ...page, direct } as any)
+  show()
+  expect(await screen.findByText('En direct')).toBeInTheDocument()
+  expect(screen.getByText('20\'')).toBeInTheDocument()
+  expect(screen.getByLabelText('Score : Simencourt 1, Barlin AS 0')).toBeInTheDocument()
+  expect(screen.getByText('⚽ Léa 12\'')).toBeInTheDocument()
+  vi.mocked(api.getPagePublique).mockResolvedValue({ ...page, direct: { ...direct, nous: 2, buts: [...direct.buts, { minute: 21, nous: true, nom: 'Inès' }] } } as any)
+  await vi.advanceTimersByTimeAsync(31000)
+  expect(await screen.findByLabelText('Score : Simencourt 2, Barlin AS 0')).toBeInTheDocument()
+  vi.useRealTimers()
+})
