@@ -1,5 +1,6 @@
 -- Supprimer une équipe qu'on a créée (U15, réserve…). L'équipe d'origine du club ne peut pas l'être.
 alter table teams add column creee_par uuid references auth.users(id) on delete set null;
+create index teams_creee_par on teams(creee_par);
 
 create or replace function creer_equipe(p_nom text) returns uuid
 language plpgsql security definer set search_path = public, private as $$
