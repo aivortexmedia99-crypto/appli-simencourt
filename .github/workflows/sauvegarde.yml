@@ -38,13 +38,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Vérifier les secrets
+        id: secrets
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          test -n "$DB" || { echo "::error::Secret SUPABASE_DB_URL manquant"; exit 1; }
-          test -n "$PASS" || { echo "::error::Secret BACKUP_PASSPHRASE manquant"; exit 1; }
+          if [ -n "$DB" ] && [ -n "$PASS" ]; then echo "prets=oui" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Sauvegarde pas encore configurée : ajoute SUPABASE_DB_URL et BACKUP_PASSPHRASE (voir docs/SAUVEGARDE.md)."; fi
       - name: Exporter et chiffrer la base
+        if: steps.secrets.outputs.prets == 'oui'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
@@ -60,6 +62,7 @@ jobs:
           test "$taille" -gt 10000
           echo "FICHIER=$fichier" >> "$GITHUB_ENV"
       - name: Garder la sauvegarde 90 jours
+        if: steps.secrets.outputs.prets == 'oui'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.FICHIER }}
