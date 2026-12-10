@@ -1,0 +1,68 @@
+# Réveil quotidien (Supabase gratuit se met en pause après 7 jours sans activité)
+# et sauvegarde chiffrée de la base chaque lundi, gardée 90 jours dans GitHub.
+# Secrets à créer dans GitHub (Settings > Secrets and variables > Actions) :
+#   SUPABASE_DB_URL   : chaîne « Session pooler » de Supabase (bouton Connect), mot de passe compris
+#   BACKUP_PASSPHRASE : phrase secrète de chiffrement, à garder précieusement (sans elle, la sauvegarde est illisible)
+name: Réveil et sauvegarde
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # réveil, tous les jours à 3 h 17 UTC
+    - cron: '41 3 * * 1'   # sauvegarde, le lundi à 3 h 41 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write   # pour garder ce workflow actif (GitHub coupe les tâches planifiées après 60 jours sans activité)
+  contents: read
+
+jobs:
+  reveil:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 3 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Réveiller Supabase
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            'https://mdxzettsfwuhvizasyfd.supabase.co/rest/v1/rpc/page_publique' \
+            -H 'apikey: sb_publishable_7tTkFrSXKg5CSkbenA4GGQ_O5hrT86v' \
+            -H 'content-type: application/json' -d '{"p_slug":"simencourt-feminin"}')
+          echo "Réponse de Supabase : $code"
+          test "$code" = 200
+      - name: Garder ce workflow actif
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sauvegarde.yml/enable"
+
+  sauvegarde:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 3 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les secrets
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$DB" || { echo "::error::Secret SUPABASE_DB_URL manquant"; exit 1; }
+          test -n "$PASS" || { echo "::error::Secret BACKUP_PASSPHRASE manquant"; exit 1; }
+      - name: Exporter et chiffrer la base
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -o pipefail
+          fichier="simencourt-$(date -u +%Y-%m-%d).sql.gz.gpg"
+          docker run --rm -e DB="$SUPABASE_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$DB" --no-owner --no-privileges --schema=public --schema=private --schema=auth --schema=storage' \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -o "$fichier"
+          taille=$(stat -c %s "$fichier")
+          echo "Sauvegarde : $fichier ($taille octets)"
+          test "$taille" -gt 10000
+          echo "FICHIER=$fichier" >> "$GITHUB_ENV"
+      - name: Garder la sauvegarde 90 jours
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.FICHIER }}
+          path: ${{ env.FICHIER }}
+          retention-days: 90
+          if-no-files-found: error
