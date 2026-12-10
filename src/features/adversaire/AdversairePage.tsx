@@ -4,7 +4,10 @@ import { Lock } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 import type { Match } from '../classement/api'
-import { getNotes, listConfrontations, saveNotes } from './api'
+import { getNotes, listConfrontations, saveNotes, setLogo } from './api'
+import { Initials } from '../../ui/PageHeader'
+import { ImageCoach } from '../visuels/ImageCoach'
+import { useVisuels } from '../visuels/VisuelsProvider'
 import { cleAdversaire, confrontations } from './logic'
 
 const jour = (d: string | null) => (d ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : 'Date à fixer')
@@ -18,6 +21,7 @@ export function AdversairePage() {
   const [msg, setMsg] = useState<string | null>(null)
   const coach = member?.role === 'coach'
   const cle = cleAdversaire(nom)
+  const { visuel, recharger } = useVisuels()
   useEffect(() => {
     if (!member || !coach) return
     getNotes(member.team_id, cle).then(setNotes).catch(() => setNotes(''))
@@ -30,6 +34,15 @@ export function AdversairePage() {
   return (
     <section className="space-y-5">
       <PageHeader title={nom} kicker="Fiche adversaire" back />
+      <div className="card flex items-center gap-4">
+        <Initials name={nom} size={64} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-sm text-mist">Logo affiché sur les matchs contre eux et dans le classement.</p>
+          <ImageCoach label="le logo" logo dossier={`logos/${member.team_id}`} actuel={!!visuel(nom)}
+            onEnvoye={async (p) => { await setLogo(member.team_id, cle, p); recharger() }}
+            onRetire={async () => { await setLogo(member.team_id, cle, null); recharger() }} />
+        </div>
+      </div>
       <div className="grid grid-cols-3 gap-3 text-center">
         {([['Victoires', c.bilan.v, 'text-win'], ['Nuls', c.bilan.n, 'text-draw'], ['Défaites', c.bilan.d, 'text-loss']] as const).map(([l, v, cl]) => (
           <div key={l} className="card !p-4"><p className={`num text-3xl font-bold ${cl}`}>{v}</p><p className="text-xs text-mist">{l}</p></div>

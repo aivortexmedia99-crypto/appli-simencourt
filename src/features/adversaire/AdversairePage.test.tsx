@@ -4,7 +4,7 @@ import { withSession, memberOf } from '../../test/session'
 import { AdversairePage } from './AdversairePage'
 import * as api from './api'
 
-vi.mock('./api', () => ({ getNotes: vi.fn(async () => 'Pressing haut'), saveNotes: vi.fn(async () => {}), listConfrontations: vi.fn(async () => ({ us: 'SFFC', matches: [] })) }))
+vi.mock('./api', () => ({ setLogo: vi.fn(), getNotes: vi.fn(async () => 'Pressing haut'), saveNotes: vi.fn(async () => {}), listConfrontations: vi.fn(async () => ({ us: 'SFFC', matches: [] })) }))
 
 test('le coach complète la fiche de l’adversaire', async () => {
   render(withSession(<AdversairePage />, { member: memberOf('coach'), path: '/adversaire/Barlin%20AS', route: '/adversaire/:nom' }))

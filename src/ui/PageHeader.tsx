@@ -1,3 +1,4 @@
+import { useVisuels } from '../features/visuels/VisuelsProvider'
 import { Link } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
 
@@ -49,7 +50,12 @@ export function Loading() {
 
 /** Pastille avec les initiales (équipes adverses, membres). */
 export function Initials({ name, size = 40, us }: { name: string; size?: number; us?: boolean }) {
+  const v = useVisuels().visuel(name)
   const ini = name.replace(/\(.*\)/, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  if (v && !us) return (
+    <img src={v.url} alt="" aria-hidden loading="lazy" style={{ width: size, height: size }}
+      className={`shrink-0 rounded-full ring-1 ring-inset ring-line ${v.logo ? 'bg-white object-contain p-[12%]' : 'object-cover'}`} />
+  )
   return (
     <span aria-hidden style={{ width: size, height: size, fontSize: size * 0.38 }}
       className={`num inline-flex shrink-0 items-center justify-center rounded-full font-bold ring-1 ring-inset ${us ? 'bg-rose text-white ring-white/20' : 'bg-white/[0.08] text-white/90 ring-line'}`}>

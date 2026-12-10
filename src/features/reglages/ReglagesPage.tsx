@@ -10,6 +10,7 @@ import { getPrefs, savePrefs, type Prefs, KINDS } from './api'
 import { MaFiche } from '../fiche/MaFiche'
 import { MaLicence } from '../licences/MaLicence'
 import { Apparence } from './Apparence'
+import { MaPhoto } from '../visuels/MaPhoto'
 import { AbsencesPanel } from '../absences/AbsencesPanel'
 import { AgendaTelephone } from './AgendaTelephone'
 
@@ -79,6 +80,7 @@ export function ReglagesPage() {
       <Link to="/installer" className="card flex items-center justify-between"><span className="font-semibold">Installer l'appli sur le téléphone</span><span className="text-mist">›</span></Link>
       <AbsencesPanel />
       <AgendaTelephone />
+      <MaPhoto />
       <MaFiche />
       <MaLicence />
       <button className="btn-ghost w-full text-mist hover:text-white" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>

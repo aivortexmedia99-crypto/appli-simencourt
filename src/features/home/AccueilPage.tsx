@@ -15,6 +15,7 @@ import { AnniversairesCard } from '../honneur/AnniversairesCard'
 import { MeteoBadge } from '../meteo/MeteoBadge'
 import { EnfantsCard } from '../parents/EnfantsCard'
 import { BandeauInstallation } from '../installer/Installer'
+import { FondEquipe } from '../visuels/FondEquipe'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 
@@ -50,7 +51,8 @@ export function AccueilPage() {
   const prenom = member.display_name.split(' ')[0]
   const isMatch = next?.kind === 'match'
   return (
-    <div className="space-y-5">
+    <div className="relative isolate space-y-5">
+      <FondEquipe />
       <header className="flex items-center gap-3 pb-1">
         <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-full ring-2 ring-white/10" />
         <div className="min-w-0 flex-1">

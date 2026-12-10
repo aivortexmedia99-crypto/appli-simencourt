@@ -6,6 +6,7 @@ import { Initials, PageHeader } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
 import { PageSupportersPanel } from '../public/PageSupportersPanel'
 import { EquipesPanel } from '../equipes/EquipesPanel'
+import { PhotoEquipeCard } from '../visuels/PhotoEquipeCard'
 import { voitTresorerie } from '../../lib/bureau'
 
 type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
@@ -52,6 +53,7 @@ export function PlusPage() {
       </Link>
 
       <EquipesPanel />
+      <PhotoEquipeCard />
 
       <Group title="Le groupe" items={[
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
