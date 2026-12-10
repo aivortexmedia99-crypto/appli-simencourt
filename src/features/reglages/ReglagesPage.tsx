@@ -7,6 +7,7 @@ import { currentPushSupport, isSubscribed, enablePush, disablePush } from '../..
 import { CHANNELS, canRead } from '../messages/channels'
 import { getPrefs, savePrefs, type Prefs } from './api'
 import { MaFiche } from '../fiche/MaFiche'
+import { MaLicence } from '../licences/MaLicence'
 import { AbsencesPanel } from '../absences/AbsencesPanel'
 import { AgendaTelephone } from './AgendaTelephone'
 
@@ -68,6 +69,7 @@ export function ReglagesPage() {
       <AbsencesPanel />
       <AgendaTelephone />
       <MaFiche />
+      <MaLicence />
       <button className="btn-ghost w-full text-mist hover:text-white" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>
     </section>
   )

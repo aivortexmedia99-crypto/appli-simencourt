@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BarChart3, Camera, FileText, Landmark, MapPinned, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -54,10 +54,13 @@ export function PlusPage() {
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
         { to: '/stats', Icon: BarChart3, label: 'Stats des joueuses', desc: 'Tableau d’honneur, badges, présence' },
         { to: '/bilan', Icon: FileText, label: 'Bilan de saison', desc: 'Résultats, classement, à imprimer en PDF' },
+        ...(member.role === 'coach' ? [{ to: '/licences', Icon: BadgeCheck, label: 'Licences', desc: 'Licences et certificats médicaux' }] : []),
       ]} />
       <Group title="Vie du club" items={[
         { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },
         { to: '/photos', Icon: Camera, label: 'Photos', desc: 'Les albums des matchs' },
+        { to: '/materiel', Icon: Package, label: 'Matériel', desc: 'Maillots, chasubles, ballons : qui a quoi' },
+        { to: '/tenues', Icon: Shirt, label: 'Tenues', desc: 'Commandes groupées de survêts et sweats' },
         { to: '/stades', Icon: MapPinned, label: 'Stades', desc: 'Adresses et itinéraires de la poule' },
         ...(voitTresorerie(member) ? [{ to: '/tresorerie', Icon: Landmark, label: 'Trésorerie', desc: 'Recettes, dépenses et solde du club' }] : []),
         ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),

@@ -3,7 +3,7 @@ import sys, asyncio, json
 from playwright.async_api import async_playwright
 PAGES = ['/', '/calendrier', '/evenement/fc6a5369-681f-4fdc-8a66-a323f418161e', '/messages', '/messages/equipe', '/classement',
   '/match/fc6a5369-681f-4fdc-8a66-a323f418161e', '/equipe', '/compo/fc6a5369-681f-4fdc-8a66-a323f418161e', '/cotisations', '/sondages',
-  '/photos', '/membres', '/stats', '/reglages', '/bilan', '/tresorerie', '/stades', '/connexion']
+  '/photos', '/membres', '/stats', '/reglages', '/bilan', '/tresorerie', '/stades', '/connexion', '/licences', '/materiel', '/tenues']
 JS = r'''() => {
   const W = innerWidth, out = []
   const clip = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/hidden|clip|auto|scroll/.test(s.overflowX)) return p } return null }

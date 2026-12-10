@@ -7,6 +7,7 @@ import * as api from './api'
 
 vi.mock('../../lib/push', () => ({ currentPushSupport: vi.fn(), isSubscribed: vi.fn(), enablePush: vi.fn(), disablePush: vi.fn() }))
 vi.mock('../fiche/MaFiche', () => ({ MaFiche: () => null }))
+vi.mock('../licences/MaLicence', () => ({ MaLicence: () => null }))
 vi.mock('./AgendaTelephone', () => ({ AgendaTelephone: () => null }))
 vi.mock('../absences/AbsencesPanel', () => ({ AbsencesPanel: () => null }))
 vi.mock('./api', () => ({ getPrefs: vi.fn(), savePrefs: vi.fn() }))

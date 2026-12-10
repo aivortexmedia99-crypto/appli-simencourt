@@ -13,6 +13,15 @@ const events = [
 const st = ['presente', 'presente', 'absente', 'presente', 'incertaine', 'en_attente', 'presente', 'presente', 'en_attente', 'presente']
 export const db = {
   members_public: members, members,
+  licences: [{ member_id: 'm1', numero: '2547896321', validee: true, certificat_jusquau: '2027-09-01' }, { member_id: 'm2', numero: '2547896322', validee: false, certificat_jusquau: '2026-12-28' }, { member_id: 'm3', numero: null, validee: false, certificat_jusquau: '2026-11-30' }],
+  materiel: [
+    { id: 'x1', team_id: T, nom: 'Jeu de maillots domicile', categorie: 'maillots', detenteur: 'm0', depuis: '2026-12-06', note: null },
+    { id: 'x2', team_id: T, nom: '10 chasubles orange', categorie: 'chasubles', detenteur: 'm4', depuis: '2026-12-02', note: null },
+    { id: 'x3', team_id: T, nom: 'Sac de 8 ballons', categorie: 'ballons', detenteur: null, depuis: '2026-11-01', note: null },
+    { id: 'x4', team_id: T, nom: 'Trousse de soins', categorie: 'soins', detenteur: null, depuis: '2026-11-01', note: null },
+  ],
+  tenue_campagnes: [{ id: 'k1', team_id: T, titre: 'Survêtements 2027', date_limite: '2027-01-15', articles: [{ id: 'a1', nom: 'Survêtement complet', prix_cents: 4500 }, { id: 'a2', nom: 'Sweat à capuche', prix_cents: 3000 }] }],
+  tenue_commandes: [{ id: 'c1', article_id: 'a1', member_id: 'm0', taille: 'M', quantite: 1, flocage: 'SANDRINE' }, { id: 'c2', article_id: 'a1', member_id: 'm2', taille: 'S', quantite: 1, flocage: null }, { id: 'c3', article_id: 'a2', member_id: 'm5', taille: 'L', quantite: 2, flocage: null }],
   events,
   convocations: events.flatMap((e) => st.map((s, i) => ({ id: `c-${e.id}-${i}`, event_id: e.id, member_id: 'm' + (i + 1), status: s })))
     .concat(events.map((e) => ({ id: `c-${e.id}-coach`, event_id: e.id, member_id: 'm0', status: 'presente' }))),
