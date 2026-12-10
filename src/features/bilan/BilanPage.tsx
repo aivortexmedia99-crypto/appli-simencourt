@@ -9,6 +9,7 @@ import { loadTeamStatsData } from '../stats/api'
 import { computeStats } from '../match/logic'
 import { resultats } from '../vote/api'
 import { podium, type LigneStats } from '../honneur/logic'
+import { ExportSaison } from '../export/ExportSaison'
 
 type Data = { comp: string; table: Ligne[]; matches: Match[]; joueuses: LigneStats[]; presence: number | null }
 
@@ -27,7 +28,11 @@ export function BilanPage() {
       for (const v of await Promise.all(s.sheets.filter((x) => x.status === 'termine').map((x) => resultats(x.event_id).catch(() => [])))) {
         if (v[0]?.votes) mvp.set(v[0].member_id, (mvp.get(v[0].member_id) ?? 0) + 1)
       }
-      const joueuses = s.players.map((p) => ({ matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0, rouges: 0, ...st.get(p.id), id: p.id, nom: p.display_name, mvp: mvp.get(p.id) ?? 0, presence: null }))
+      const joueuses = s.players.map((p) => {
+        const conv = s.convocations.filter((x) => x.member_id === p.id)
+        return { matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0, rouges: 0, ...st.get(p.id), id: p.id, nom: p.display_name, mvp: mvp.get(p.id) ?? 0,
+          presence: conv.length ? Math.round((100 * conv.filter((x) => x.status === 'presente').length) / conv.length) : null }
+      })
       const pres = s.convocations.length ? Math.round((100 * s.convocations.filter((x) => x.status === 'presente').length) / s.convocations.length) : null
       setD({ comp: c ? `${c.name}${c.poule ? ` · Poule ${c.poule}` : ''}` : '', table, matches, joueuses, presence: pres })
     })().catch(() => {})
@@ -73,6 +78,7 @@ export function BilanPage() {
       <div className="grid grid-cols-1 gap-3">
         {top('buts', '⚽ Buteuses')}{top('passes', '🎯 Passeuses')}{top('mvp', '🏅 Joueuses du match')}
       </div>
+      <ExportSaison joueuses={d.joueuses} matchs={d.matches} us={us?.name ?? ''} />
       <button className="btn-primary w-full print:hidden" onClick={() => window.print()}><Printer size={18} />Imprimer ou enregistrer en PDF</button>
     </section>
   )

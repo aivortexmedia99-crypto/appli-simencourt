@@ -103,6 +103,30 @@
 .switch:checked { background: var(--color-rose); }
 .switch:checked::after { transform: translateX(1.2rem); }
 
+/* Mode clair (Réglages → Apparence) : même identité, lisible en plein soleil au stade. */
+html.clair {
+  --color-ink: #F3EFE9;
+  --color-navy: #FFFFFF;
+  --color-navy-light: #FFFFFF;
+  --color-navy-raised: #F6F2EC;
+  --color-line: rgb(14 23 41 / 0.11);
+  --color-white: #16213A;
+  --color-mist: #5D6A85;
+  --color-win: #1E9566;
+  --color-draw: #B07A12;
+  color-scheme: light;
+}
+html.clair .btn-primary, html.clair .bg-rose, html.clair .bg-rose\/90 { color: #FFF8F2; }
+html.clair .switch:not(:checked) { background: rgb(14 23 41 / 0.16); }
+html.clair .switch::after { background: #FFFFFF; }
+html.clair .card, html.clair .list-group { box-shadow: 0 1px 2px rgb(14 23 41 / 0.06), 0 8px 24px -16px rgb(14 23 41 / 0.25); }
+html.clair .pitch {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgb(224 69 123 / 0.16), transparent 55%),
+    repeating-linear-gradient(90deg, rgb(14 23 41 / 0.025) 0 28px, transparent 28px 56px),
+    linear-gradient(180deg, #FFFFFF, #F7F2EC);
+}
+
 /* Impression du bilan : fond blanc, texte sombre, sans la barre du bas. */
 @media print {
   body { background: #fff !important; color: #111 !important; }

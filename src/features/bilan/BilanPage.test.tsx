@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { withSession, memberOf } from '../../test/session'
 import { BilanPage } from './BilanPage'
 
+vi.mock('../export/ExportSaison', () => ({ ExportSaison: () => null }))
 vi.mock('../classement/api', () => ({
   getCompetition: vi.fn(async () => ({ id: 'c1', name: 'FEMININES SENIORS A 8', poule: 'C', fff_url: null, base_date: null })),
   getClassement: vi.fn(async () => [{ rang: 6, team_id: 't', name: 'SFFC', is_us: true, forfait_general: false, pts: 2, j: 4, g: 0, n: 2, p: 2, bp: 4, bc: 9, diff: -5 }]),

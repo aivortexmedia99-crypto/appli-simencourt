@@ -5,31 +5,49 @@ import type { Role } from '../../lib/roles'
 import type { Bureau } from '../../lib/bureau'
 
 export type Member = { id: string; team_id: string; user_id: string; role: Role; display_name: string; bureau?: Bureau | null }
-export type SessionState = { session: Session | null; member: Member | null; loading: boolean; refresh: () => Promise<void> }
+export type Equipe = { team_id: string; name: string; role: Role }
+export type SessionState = {
+  session: Session | null; member: Member | null; loading: boolean; refresh: () => Promise<void>
+  /** Toutes les équipes de la personne (une seule le plus souvent). */
+  equipes: Equipe[]; changerEquipe: (teamId: string) => void
+}
 
-export const AuthContext = createContext<SessionState>({ session: null, member: null, loading: true, refresh: async () => {} })
+export const AuthContext = createContext<SessionState>({ session: null, member: null, loading: true, refresh: async () => {}, equipes: [], changerEquipe: () => {} })
 
 export function useSession(): SessionState {
   return useContext(AuthContext)
 }
 
+type Copie = { membres: Member[]; noms: Record<string, string> }
+const lire = <T,>(k: string): T | null => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : null } catch { return null } }
+const ecrire = (k: string, v: unknown) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch { /* stockage indisponible */ } }
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
-  const [member, setMember] = useState<Member | null>(null)
+  const [copie, setCopie] = useState<Copie>({ membres: [], noms: {} })
+  const [active, setActive] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   const loadMember = useCallback(async (s: Session | null) => {
-    if (!s) { setMember(null); return }
-    const cle = 'membre-' + s.user.id
+    if (!s) { setCopie({ membres: [], noms: {} }); return }
+    const cle = 'membres-' + s.user.id
+    setActive(lire<string>('equipe-active-' + s.user.id))
     const { data, error } = await supabase.from('members_public').select('id, team_id, user_id, role, display_name, bureau')
-      .eq('user_id', s.user.id).limit(1).maybeSingle()
+      .eq('user_id', s.user.id).order('created_at')
     if (error) {
       // Pas de réseau (au stade…) : on garde le dernier profil connu pour que l'appli reste utilisable.
-      try { const c = localStorage.getItem(cle); setMember(c ? (JSON.parse(c) as Member) : null) } catch { setMember(null) }
+      setCopie(lire<Copie>(cle) ?? { membres: [], noms: {} })
       return
     }
-    try { if (data) localStorage.setItem(cle, JSON.stringify(data)); else localStorage.removeItem(cle) } catch { /* stockage indisponible */ }
-    setMember((data as Member) ?? null)
+    const membres = (data as Member[]) ?? []
+    let noms: Record<string, string> = {}
+    if (membres.length > 1) {
+      const { data: t } = await supabase.from('teams').select('id, name').in('id', membres.map((m) => m.team_id))
+      noms = Object.fromEntries(((t ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name]))
+    }
+    const c = { membres, noms }
+    ecrire(cle, membres.length ? c : null)
+    setCopie(c)
   }, [])
 
   useEffect(() => {
@@ -46,6 +64,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadMember])
 
   const refresh = useCallback(() => loadMember(session), [loadMember, session])
+  const changerEquipe = useCallback((teamId: string) => {
+    setActive(teamId)
+    if (session) ecrire('equipe-active-' + session.user.id, teamId)
+  }, [session])
 
-  return <AuthContext.Provider value={{ session, member, loading, refresh }}>{children}</AuthContext.Provider>
+  const member = copie.membres.find((m) => m.team_id === active) ?? copie.membres[0] ?? null
+  const equipes = copie.membres.map((m) => ({ team_id: m.team_id, name: copie.noms[m.team_id] ?? 'Mon équipe', role: m.role }))
+  return <AuthContext.Provider value={{ session, member, loading, refresh, equipes, changerEquipe }}>{children}</AuthContext.Provider>
 }

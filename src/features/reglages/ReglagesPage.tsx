@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { PageHeader } from '../../ui/PageHeader'
@@ -8,6 +9,7 @@ import { CHANNELS, canRead } from '../messages/channels'
 import { getPrefs, savePrefs, type Prefs, KINDS } from './api'
 import { MaFiche } from '../fiche/MaFiche'
 import { MaLicence } from '../licences/MaLicence'
+import { Apparence } from './Apparence'
 import { AbsencesPanel } from '../absences/AbsencesPanel'
 import { AgendaTelephone } from './AgendaTelephone'
 
@@ -73,6 +75,8 @@ export function ReglagesPage() {
           <p className="text-xs text-mist">Les convocations, changements d'horaire, relances et rappels de certificat arrivent toujours.</p>
         </div>
       )}
+      <Apparence />
+      <Link to="/installer" className="card flex items-center justify-between"><span className="font-semibold">Installer l'appli sur le téléphone</span><span className="text-mist">›</span></Link>
       <AbsencesPanel />
       <AgendaTelephone />
       <MaFiche />

@@ -34,6 +34,7 @@ import { ExercicesPage } from './features/seance/ExercicesPage'
 import { AdversairePage } from './features/adversaire/AdversairePage'
 import { DefisPage } from './features/fun/DefisPage'
 import { LivreOrPage } from './features/fun/LivreOrPage'
+import { InstallerPage } from './features/installer/Installer'
 
 export { CLUB_NAME }
 
@@ -73,6 +74,7 @@ export function AppRoutes() {
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
       <Route path="/club/:slug" element={<Shell><PagePublique /></Shell>} />
       <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
+      <Route path="/installer" element={<Shell><InstallerPage /></Shell>} />
       <Route path="/" element={<AppPage><AccueilPage /></AppPage>} />
       <Route path="/classement" element={<AppPage><ClassementPage /></AppPage>} />
       <Route path="/match/:id" element={<AppPage><FeuillePage /></AppPage>} />

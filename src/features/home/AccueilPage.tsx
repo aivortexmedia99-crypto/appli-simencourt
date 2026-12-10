@@ -14,6 +14,7 @@ import { Reseaux } from '../club/Reseaux'
 import { AnniversairesCard } from '../honneur/AnniversairesCard'
 import { MeteoBadge } from '../meteo/MeteoBadge'
 import { EnfantsCard } from '../parents/EnfantsCard'
+import { BandeauInstallation } from '../installer/Installer'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 
@@ -25,7 +26,7 @@ function dansCombien(iso: string): string {
 }
 
 export function AccueilPage() {
-  const { member } = useSession()
+  const { member, equipes } = useSession()
   const [next, setNext] = useState<Event | null | undefined>(undefined)
   const [rang, setRang] = useState<{ rang: number; sur: number; pts: number } | null>(null)
   const [forme, setForme] = useState<Issue[]>([])
@@ -55,11 +56,13 @@ export function AccueilPage() {
         <div className="min-w-0 flex-1">
           <p className="text-sm text-mist">Salut {prenom} 👋</p>
           <h1 className="display truncate text-2xl">Simencourt Féminin FC</h1>
+          {equipes.length > 1 && <p className="truncate text-xs font-semibold text-rose">{equipes.find((e) => e.team_id === member.team_id)?.name}</p>}
         </div>
         <Link to="/reglages" aria-label="Réglages" className="rounded-full p-2.5 text-mist ring-1 ring-inset ring-line hover:bg-white/[0.06] hover:text-white">
           <Settings size={20} />
         </Link>
       </header>
+      <BandeauInstallation />
 
       <section className="pitch overflow-hidden rounded-[2rem] p-6 ring-1 ring-inset ring-line">
         {next === undefined ? <div className="h-40 animate-pulse" aria-label="Chargement…" /> : next === null ? (

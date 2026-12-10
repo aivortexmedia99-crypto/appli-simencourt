@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { withSession, memberOf } from '../../test/session'
 import { PlusPage } from './PlusPage'
+vi.mock('../equipes/EquipesPanel', () => ({ EquipesPanel: () => null }))
 
 test('liens vers toutes les rubriques', () => {
   render(withSession(<PlusPage />, { member: memberOf('joueuse') }))

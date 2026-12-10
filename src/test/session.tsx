@@ -13,6 +13,7 @@ export function withSession(ui: React.ReactNode, opts: { session?: boolean; memb
     member: opts.member ?? null,
     loading: false,
     refresh: async () => {},
+    equipes: [], changerEquipe: () => {},
   }
   return (
     <AuthContext.Provider value={value}>
