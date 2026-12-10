@@ -21,6 +21,8 @@ export const db = {
     { id: 'x4', team_id: T, nom: 'Trousse de soins', categorie: 'soins', detenteur: null, depuis: '2026-11-01', note: null },
   ],
   tenue_campagnes: [{ id: 'k1', team_id: T, titre: 'Survêtements 2027', date_limite: '2027-01-15', articles: [{ id: 'a1', nom: 'Survêtement complet', prix_cents: 4500 }, { id: 'a2', nom: 'Sweat à capuche', prix_cents: 3000 }] }],
+  sponsors: [{ id: 's1', team_id: T, nom: 'Boulangerie Dupont', url: 'https://boulangerie-dupont.fr', logo_path: null, ordre: 0 }],
+  candidatures: [{ id: 'c1', team_id: T, prenom: 'Camille', nom: 'Petit', contact: '06 12 34 56 78', poste: 'Milieu', message: 'J’ai joué 2 ans à Arras, je cherche un club près de chez moi.', traitee: false, created_at: day(-1) }],
   tenue_commandes: [{ id: 'c1', article_id: 'a1', member_id: 'm0', taille: 'M', quantite: 1, flocage: 'SANDRINE' }, { id: 'c2', article_id: 'a1', member_id: 'm2', taille: 'S', quantite: 1, flocage: null }, { id: 'c3', article_id: 'a2', member_id: 'm5', taille: 'L', quantite: 2, flocage: null }],
   events,
   convocations: events.flatMap((e) => st.map((s, i) => ({ id: `c-${e.id}-${i}`, event_id: e.id, member_id: 'm' + (i + 1), status: s })))
@@ -54,6 +56,16 @@ export const db = {
   ], compositions: [], invites: [], emergency_contacts: [], message_reactions: [],
 }
 export const rpcs = {
+  page_publique: {
+    equipe: 'Simencourt Féminin FC', poule: 'FEMININES SENIORS A 8 · Poule C',
+    prochain: { opponent: 'Haillicourt ES', is_home: false, starts_at: day(4, 10), location: 'Stade municipal, rue Léon Blum, 62940 Haillicourt', competition: 'championnat' },
+    a_venir: [{ opponent: 'Haillicourt ES', is_home: false, starts_at: day(4, 10), location: 'x', competition: 'championnat' }, { opponent: 'Duisans US', is_home: true, starts_at: day(11, 14), location: 'y', competition: 'amical' }, { opponent: 'Barlin AS', is_home: true, starts_at: day(39, 10), location: 'y', competition: 'championnat' }, { opponent: 'Bonnières Houvin AS', is_home: false, starts_at: day(46, 10), location: 'z', competition: 'coupe' }],
+    resultats: [{ starts_at: day(-50), home: 'VERDREL AEP', away: 'SFFC', home_score: 1, away_score: 1 }],
+    classement: [{ rang: 1, name: 'BONNIERES HOUVIN AS', is_us: false, pts: 13, j: 5, diff: 13 }, { rang: 6, name: 'SFFC', is_us: true, pts: 2, j: 4, diff: -5 }],
+    sponsors: [{ nom: 'Boulangerie Dupont', url: 'https://example.org', logo_path: null }, { nom: 'Garage Martin', url: null, logo_path: null }],
+    direct: { opponent: 'Barlin AS', is_home: true, statut: 'seconde', period_started_at: new Date(Date.now() - 12 * 60000).toISOString(), duree: 80, nous: 2, adverse: 1, buts: [{ minute: 12, nous: true, nom: 'Léa' }, { minute: 30, nous: false, nom: null }, { minute: 47, nous: true, nom: 'Inès' }] },
+  },
+  candidatures_dummy: null,
   total_cotisations: 54000,
   classement: [
     ['BONNIERES HOUVIN AS', 13, 5, 4, 1, 0, 13], ['HAILLICOURT ES', 13, 6, 4, 1, 1, 7], ['SERVINS VERDREL FC', 7, 5, 2, 1, 2, -1], ['HESDIGNEUL US', 6, 4, 2, 0, 2, -4],

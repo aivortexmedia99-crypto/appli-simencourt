@@ -55,3 +55,4 @@ select cron.schedule('anniversaires', '0 8 * * *', 'select private.notifier_anni
 select cron.schedule('certificats', '5 8 * * *', 'select private.rappeler_certificats()');
 select cron.schedule('rappel-veille', '4 * * * *', 'select private.rappel_veille()');
 select cron.schedule('messages-programmes', '* * * * *', 'select private.envoyer_programmes()');
+select cron.schedule('purge-candidatures', '23 4 * * 1', 'select private.purger_candidatures()');

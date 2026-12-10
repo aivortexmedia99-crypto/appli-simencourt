@@ -4,7 +4,8 @@ import { CalendarDays, MapPin } from 'lucide-react'
 import { formatKickoff } from '../../lib/dates'
 import { Empty, Initials, Loading } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
-import { getPagePublique, type Direct, type PagePublic } from './api'
+import { getPagePublique, logoUrl, postuler, type Direct, type MatchPublic, type PagePublic } from './api'
+import { POSTES } from '../fiche/MaFiche'
 import { currentMinute } from '../match/logic'
 
 /** Page des supporters, sans compte : prochain match, résultats, classement. */
@@ -13,6 +14,7 @@ export function PagePublique() {
   const [p, setP] = useState<PagePublic | null | undefined>(undefined)
   useEffect(() => { getPagePublique(slug).then(setP).catch(() => setP(null)) }, [slug])
   const enDirect = !!p?.direct
+  const [tousResultats, setTousResultats] = useState(false)
   // Pendant un match, la page se met à jour toute seule toutes les 30 secondes.
   useEffect(() => {
     if (!enDirect) return
@@ -37,24 +39,13 @@ export function PagePublique() {
         </section>
       )}
 
-      {p.a_venir.length > 1 && (
-        <section>
-          <h3 className="display mb-3 px-1 text-2xl">À venir</h3>
-          <ul className="list-group">
-            {p.a_venir.slice(1).map((m) => (
-              <li key={m.starts_at} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                <span className="font-medium">{m.is_home ? 'vs' : '@'} {m.opponent}</span><span className="text-mist">{formatKickoff(m.starts_at)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {p.a_venir.length > 1 && <Calendrier matchs={p.a_venir.slice(1)} />}
 
       {p.resultats.length > 0 && (
         <section>
           <h3 className="display mb-3 px-1 text-2xl">Derniers résultats</h3>
           <ul className="list-group">
-            {p.resultats.map((r, i) => (
+            {(tousResultats ? p.resultats : p.resultats.slice(0, 5)).map((r, i) => (
               <li key={i} className="flex items-center gap-2 px-4 py-3 text-[13px]">
                 <span className={`flex-1 truncate ${r.home === us ? 'font-bold' : 'text-white/80'}`}>{r.home}</span>
                 <span className="num shrink-0 rounded-xl bg-white/[0.08] px-3 py-1 text-lg font-bold">{r.home_score} - {r.away_score}</span>
@@ -63,6 +54,10 @@ export function PagePublique() {
             ))}
           </ul>
         </section>
+      )}
+
+      {p.resultats.length > 5 && !tousResultats && (
+        <button className="-mt-5 w-full py-2 text-sm text-mist hover:text-white" onClick={() => setTousResultats(true)}>Voir les {p.resultats.length} résultats</button>
       )}
 
       {p.classement.length > 0 && (
@@ -78,6 +73,28 @@ export function PagePublique() {
                 <span className="num text-xl font-bold">{l.pts}</span>
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+
+      <ViensEssayer slug={slug} />
+
+      {p.sponsors && p.sponsors.length > 0 && (
+        <section>
+          <p className="eyebrow mb-3 px-1">Nos partenaires</p>
+          <ul className="grid grid-cols-3 gap-3">
+            {p.sponsors.map((s) => {
+              const contenu = s.logo_path
+                ? <img src={logoUrl(s.logo_path)} alt={s.nom} className="h-16 w-full object-contain" />
+                : <span className="text-center text-sm font-semibold">{s.nom}</span>
+              return (
+                <li key={s.nom}>
+                  {s.url
+                    ? <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.nom} className="flex h-24 items-center justify-center rounded-2xl bg-white/95 p-3 text-ink transition-all duration-200 hover:scale-[1.03]">{contenu}</a>
+                    : <span className="flex h-24 items-center justify-center rounded-2xl bg-white/95 p-3 text-ink">{contenu}</span>}
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}
@@ -112,6 +129,87 @@ function ScoreDirect({ d }: { d: Direct }) {
           {d.buts.filter((b) => b.nous).map((b, i) => <li key={i}>{`⚽ ${b.nom ?? 'But'} ${b.minute}'`}</li>)}
         </ul>
       )}
+    </section>
+  )
+}
+
+const moisDe = (iso: string) => { const m = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', month: 'long', year: 'numeric' }).format(new Date(iso)); return m[0].toUpperCase() + m.slice(1) }
+const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
+
+/** Tous les matchs à venir de la saison, mois par mois. */
+function Calendrier({ matchs }: { matchs: MatchPublic[] }) {
+  const mois: [string, MatchPublic[]][] = []
+  for (const m of matchs) { const k = moisDe(m.starts_at); const g = mois.find((x) => x[0] === k); if (g) g[1].push(m); else mois.push([k, [m]]) }
+  return (
+    <section className="space-y-4">
+      <h3 className="display px-1 text-2xl">Calendrier</h3>
+      {mois.map(([k, ms]) => (
+        <div key={k}>
+          <h4 className="eyebrow mb-2 px-1">{k}</h4>
+          <ul className="list-group">
+            {ms.map((m) => (
+              <li key={m.starts_at} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{m.is_home ? 'vs' : '@'} {m.opponent}</span>
+                  {m.competition && <span className="block text-xs text-mist">{COMPET[m.competition] ?? m.competition} · {m.is_home ? 'Domicile' : 'Extérieur'}</span>}
+                </span>
+                <span className="shrink-0 text-right text-mist">{formatKickoff(m.starts_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+const MESSAGES_ERREUR: Record<string, string> = {
+  contact_invalide: 'Indique un numéro de téléphone ou une adresse e-mail valide.',
+  trop_de_demandes: 'Beaucoup de demandes en ce moment : réessaie dans une heure.',
+  consentement_requis: 'Coche la case pour que le club puisse te recontacter.',
+}
+
+/** Formulaire de recrutement, sans compte : la demande arrive au coach. */
+function ViensEssayer({ slug }: { slug: string }) {
+  const [f, setF] = useState({ prenom: '', nom: '', contact: '', poste: '', message: '', consentement: false })
+  const [piege, setPiege] = useState('')
+  const [etat, setEtat] = useState<'saisie' | 'envoi' | 'merci'>('saisie')
+  const [err, setErr] = useState<string | null>(null)
+  if (etat === 'merci') return (
+    <section className="card space-y-2 text-center">
+      <p className="display text-2xl">Merci {f.prenom} ! 🙌</p>
+      <p className="text-sm text-white/85">Le coach a bien reçu ta demande et te recontacte très vite.</p>
+    </section>
+  )
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+  return (
+    <section className="card space-y-3">
+      <p className="eyebrow">Rejoindre l’équipe</p>
+      <h3 className="display text-3xl">Viens essayer !</h3>
+      <p className="text-sm text-white/85">Débutante ou confirmée, viens t’entraîner avec nous un mercredi ou un vendredi soir.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="label">Prénom<input className="input mt-1" maxLength={40} autoComplete="given-name" value={f.prenom} onChange={set('prenom')} /></label>
+        <label className="label">Nom<input className="input mt-1" maxLength={40} autoComplete="family-name" value={f.nom} onChange={set('nom')} /></label>
+      </div>
+      <label className="label">Téléphone ou e-mail<input className="input mt-1" maxLength={80} autoComplete="tel" value={f.contact} onChange={set('contact')} /></label>
+      <label className="label">Poste
+        <select className="input mt-1" value={f.poste} onChange={set('poste')}><option value="">Peu importe</option>{POSTES.map((x) => <option key={x}>{x}</option>)}</select>
+      </label>
+      <label className="label">Un mot pour le coach (facultatif)<textarea className="input mt-1 resize-y" rows={2} maxLength={600} value={f.message} onChange={set('message')} /></label>
+      <input aria-hidden tabIndex={-1} autoComplete="off" className="hidden" value={piege} onChange={(e) => setPiege(e.target.value)} name="site" />
+      <label className="flex items-start gap-3 text-sm text-white/85">
+        <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-rose" checked={f.consentement} onChange={(e) => setF({ ...f, consentement: e.target.checked })} />
+        J’accepte que le club me recontacte. Mes coordonnées ne servent qu’à ça et sont effacées au bout de 6 mois.
+      </label>
+      {err && <p role="alert" className="text-sm text-rose">{err}</p>}
+      <button className="btn-primary w-full" disabled={etat === 'envoi'} onClick={async () => {
+        if (piege) { setEtat('merci'); return }
+        if (!f.prenom.trim() || !f.contact.trim()) { setErr('Indique ton prénom et un moyen de te contacter.'); return }
+        if (!f.consentement) { setErr(MESSAGES_ERREUR.consentement_requis); return }
+        setEtat('envoi'); setErr(null)
+        try { await postuler(slug, f); setEtat('merci') }
+        catch (e) { setEtat('saisie'); setErr(MESSAGES_ERREUR[(e as Error).message] ?? "L'envoi a échoué, réessaie.") }
+      }}>Envoyer ma demande</button>
     </section>
   )
 }

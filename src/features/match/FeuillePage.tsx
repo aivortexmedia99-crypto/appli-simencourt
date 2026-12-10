@@ -7,7 +7,7 @@ import { score, currentMinute, type Action, type Lineup, type Sheet } from './lo
 import * as api from './api'
 import { PrepareSheet } from './PrepareSheet'
 import { VotePanel } from '../vote/VotePanel'
-import { AfficheResultatButton } from '../affiches/AfficheButtons'
+import { AfficheMvpButton, AfficheResultatButton } from '../affiches/AfficheButtons'
 import { RessentiPanel } from '../honneur/RessentiPanel'
 import { RapportCoach } from './RapportCoach'
 import { CloudOff } from 'lucide-react'
@@ -214,6 +214,7 @@ export function FeuillePage() {
 
       {member?.role === 'coach' && <RapportCoach eventId={id} />}
       {sheet.status === 'termine' && <AfficheResultatButton event={ev} actions={actions} names={name} />}
+      {sheet.status === 'termine' && <AfficheMvpButton event={ev} actions={actions} />}
       {sheet.status === 'termine' && <RessentiPanel eventId={id} lineup={lineup.map((l) => l.member_id)} names={name} />}
       {sheet.status === 'termine' && (
         <VotePanel eventId={id} lineup={lineup.map((l) => ({ id: l.member_id, name: name.get(l.member_id) ?? '?' }))} />

@@ -6,6 +6,7 @@ export type PagePublic = {
   resultats: { starts_at: string | null; home: string; away: string; home_score: number; away_score: number }[]
   classement: { rang: number; name: string; is_us: boolean; pts: number; j: number; diff: number }[]
   direct?: Direct | null
+  sponsors?: { nom: string; url: string | null; logo_path: string | null }[]
 }
 export type Direct = {
   opponent: string | null; is_home: boolean | null; statut: 'premiere' | 'mi_temps' | 'seconde' | 'termine'
@@ -16,6 +17,15 @@ export async function getPagePublique(slug: string): Promise<PagePublic | null> 
   const { data } = await supabase.rpc('page_publique', { p_slug: slug })
   return (data as PagePublic) ?? null
 }
+export const logoUrl = (path: string) => supabase.storage.from('sponsors').getPublicUrl(path).data.publicUrl
+
+export type Demande = { prenom: string; nom: string; contact: string; poste: string; message: string; consentement: boolean }
+/** « Viens essayer » : demande envoyée au coach (sans compte). */
+export async function postuler(slug: string, d: Demande): Promise<void> {
+  const { error } = await supabase.rpc('postuler', { p_slug: slug, p_prenom: d.prenom, p_nom: d.nom, p_contact: d.contact, p_poste: d.poste, p_message: d.message, p_consentement: d.consentement })
+  if (error) throw new Error(error.message)
+}
+
 export async function getPageState(teamId: string): Promise<{ public_page: boolean; public_slug: string | null }> {
   const { data } = await supabase.from('teams').select('public_page, public_slug').eq('id', teamId).maybeSingle()
   return (data as { public_page: boolean; public_slug: string | null }) ?? { public_page: false, public_slug: null }

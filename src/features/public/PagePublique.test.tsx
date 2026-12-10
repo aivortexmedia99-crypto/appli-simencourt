@@ -1,9 +1,10 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router'
 import { PagePublique } from './PagePublique'
 import * as api from './api'
 
-vi.mock('./api', () => ({ getPagePublique: vi.fn() }))
+vi.mock('./api', () => ({ getPagePublique: vi.fn(), postuler: vi.fn(async () => {}), logoUrl: (p: string) => 'https://cdn/' + p }))
 
 const page = {
   equipe: 'Simencourt Féminin FC', poule: 'FEMININES SENIORS A 8 · Poule C',
@@ -44,4 +45,21 @@ test('score en direct avec les buteuses, rafraîchi tout seul', async () => {
   await vi.advanceTimersByTimeAsync(31000)
   expect(await screen.findByLabelText('Score : Simencourt 2, Barlin AS 0')).toBeInTheDocument()
   vi.useRealTimers()
+})
+
+test('calendrier complet par mois, sponsors et formulaire « Viens essayer »', async () => {
+  vi.mocked(api.getPagePublique).mockResolvedValue({ ...page,
+    a_venir: [...page.a_venir, { opponent: 'Hersin FC', is_home: false, starts_at: '2027-02-07T09:00:00Z', location: 'z', competition: 'coupe' }],
+    sponsors: [{ nom: 'Boulangerie Dupont', url: 'https://dupont.fr', logo_path: 't/dupont.png' }] } as any)
+  show()
+  expect(await screen.findByRole('heading', { name: 'Janvier 2027' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Février 2027' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Boulangerie Dupont' })).toHaveAttribute('href', 'https://dupont.fr')
+  await userEvent.type(screen.getByLabelText('Prénom'), 'Camille')
+  await userEvent.type(screen.getByLabelText('Téléphone ou e-mail'), '06 12 34 56 78')
+  await userEvent.selectOptions(screen.getByLabelText('Poste'), 'Milieu')
+  await userEvent.click(screen.getByLabelText(/J’accepte que le club me recontacte/))
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }))
+  expect(api.postuler).toHaveBeenCalledWith('simencourt', { prenom: 'Camille', nom: '', contact: '06 12 34 56 78', poste: 'Milieu', message: '', consentement: true })
+  expect(await screen.findByText(/Merci Camille/)).toBeInTheDocument()
 })

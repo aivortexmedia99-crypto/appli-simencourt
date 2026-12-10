@@ -25,6 +25,19 @@ export function afficheMatchTextes(m: MatchInfo) {
   return { date, heure, lieu, badge }
 }
 
+export type InfosMvp = { nom: string; numero: number | null; poste: string | null; buts: number; passes: number; votes: number; opponent: string | null }
+const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 'S' : ''}`
+/** Textes de l'affiche « joueuse de la semaine ». */
+export function mvpTextes(m: InfosMvp) {
+  const [prenom, ...reste] = m.nom.trim().split(/\s+/)
+  return {
+    titre: 'JOUEUSE DE LA SEMAINE', prenom: prenom.toUpperCase(), nom: reste.join(' ').toUpperCase(),
+    badge: m.numero != null ? String(m.numero) : initiales(m.nom), ligne: (m.poste ?? '').toUpperCase(),
+    stats: [...(m.buts ? [pluriel(m.buts, 'BUT')] : []), ...(m.passes ? [pluriel(m.passes, 'PASSE')] : [])],
+    pied: `${m.opponent ? `vs ${m.opponent} · ` : ''}${m.votes} vote${m.votes > 1 ? 's' : ''} de l’équipe`,
+  }
+}
+
 // ---------- Dessin (navigateur) ----------
 const C = { ink: '#0E1729', navy: '#1B2A4A', rose: '#E0457B', creme: '#F4F0EA', mist: '#96A3BE' }
 const W = 1080, H = 1920
@@ -58,7 +71,7 @@ function logoRond(g: CanvasRenderingContext2D, logo: HTMLImageElement, x: number
 }
 function initiales(nom: string) { return nom.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() }
 
-export async function dessinerAfficheMatch(m: MatchInfo): Promise<HTMLCanvasElement> {
+export async function dessinerAfficheMatch(m: MatchInfo, sponsors: string[] = []): Promise<HTMLCanvasElement> {
   const { c, g, logo } = await prepare()
   const t = afficheMatchTextes(m)
   g.fillStyle = C.rose; g.font = display(64, 700); g.fillText('JOUR DE MATCH', W / 2, 250)
@@ -75,12 +88,13 @@ export async function dessinerAfficheMatch(m: MatchInfo): Promise<HTMLCanvasElem
   g.fillStyle = C.creme; fitText(g, t.date, W - 160, 96, 700); g.fillText(t.date, W / 2, 1250)
   g.fillStyle = C.rose; g.font = display(220); g.fillText(t.heure, W / 2, 1480)
   if (t.lieu) { g.fillStyle = C.mist; g.font = '600 40px "Inter Variable", sans-serif'; g.fillText(t.lieu, W / 2, 1580) }
-  g.fillStyle = C.creme; g.font = display(56, 700); g.fillText('ALLEZ SIMENCOURT !', W / 2, 1760)
-  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, 1830)
+  const bas = await bandeauSponsors(g, sponsors)
+  g.fillStyle = C.creme; g.font = display(56, 700); g.fillText('ALLEZ SIMENCOURT !', W / 2, 1760 - bas)
+  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, 1830 - bas)
   return c
 }
 
-export async function dessinerAfficheResultat(o: { opponent: string; is_home: boolean | null; nous: number; eux: number; buteuses: string[]; mvp: string | null; date: string }): Promise<HTMLCanvasElement> {
+export async function dessinerAfficheResultat(o: { opponent: string; is_home: boolean | null; nous: number; eux: number; buteuses: string[]; mvp: string | null; date: string }, sponsors: string[] = []): Promise<HTMLCanvasElement> {
   const { c, g, logo } = await prepare()
   const issue = o.nous > o.eux ? 'VICTOIRE' : o.nous < o.eux ? 'DÉFAITE' : 'MATCH NUL'
   g.fillStyle = C.rose; g.font = display(64, 700); g.fillText('RÉSULTAT', W / 2, 250)
@@ -93,14 +107,67 @@ export async function dessinerAfficheResultat(o: { opponent: string; is_home: bo
   g.fillStyle = C.rose; g.font = display(110); g.fillText(issue, W / 2, 1230)
   g.fillStyle = C.mist; fitText(g, (o.is_home === false ? `${o.opponent} – Simencourt` : `Simencourt – ${o.opponent}`).toUpperCase(), W - 160, 56, 700)
   g.fillText((o.is_home === false ? `${o.opponent} – Simencourt` : `Simencourt – ${o.opponent}`).toUpperCase(), W / 2, 1310)
-  let y = 1430
-  if (o.buteuses.length) {
+  // Bas de l'affiche : sponsors puis le compte du club ; le bloc buteuses / joueuse du match s'adapte à la place qui reste.
+  const bas = await bandeauSponsors(g, sponsors)
+  const handle = 1850 - bas
+  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, handle)
+  const limite = handle - 70
+  const hauteur = (n: number) => (n ? 70 + n * 62 : 0) + (o.mvp ? 90 + 62 : 0)
+  let n = Math.min(4, o.buteuses.length)
+  while (n > 1 && 1400 + hauteur(n) > limite) n--
+  let y = Math.max(1390, Math.min(1430, limite - hauteur(n) + 50))
+  if (n) {
     g.fillStyle = C.rose; g.font = display(48, 700); g.fillText('⚽ BUTEUSES', W / 2, y); y += 70
     g.fillStyle = C.creme; g.font = '600 46px "Inter Variable", sans-serif'
-    for (const b of o.buteuses.slice(0, 4)) { g.fillText(b, W / 2, y); y += 62 }
+    const liste = o.buteuses.length > n ? [...o.buteuses.slice(0, n - 1), o.buteuses.slice(n - 1).join(', ')] : o.buteuses
+    for (const x of liste) {
+      let t = 46
+      do { g.font = `600 ${t}px "Inter Variable", sans-serif`; t -= 2 } while (g.measureText(x).width > W - 160 && t > 28)
+      g.fillText(x, W / 2, y); y += 62
+    }
   }
   if (o.mvp) { y += 20; g.fillStyle = C.rose; g.font = display(48, 700); g.fillText('🏅 JOUEUSE DU MATCH', W / 2, y); y += 70; g.fillStyle = C.creme; g.font = '700 52px "Inter Variable", sans-serif'; g.fillText(o.mvp, W / 2, y) }
-  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, 1850)
+  return c
+}
+
+/** Bandeau des logos sponsors en bas de l'affiche. Renvoie la hauteur prise. */
+async function bandeauSponsors(g: CanvasRenderingContext2D, urls: string[]): Promise<number> {
+  const imgs = (await Promise.all(urls.slice(0, 5).map((u) => new Promise<HTMLImageElement | null>((r) => {
+    const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = u
+  })))).filter((i): i is HTMLImageElement => !!i)
+  if (!imgs.length) return 0
+  const h = 110, y = H - h - 40, gap = 24, w = Math.min(200, (W - 120 - gap * (imgs.length - 1)) / imgs.length)
+  let x = (W - (w * imgs.length + gap * (imgs.length - 1))) / 2
+  g.fillStyle = 'rgba(244,240,234,0.95)'
+  for (const i of imgs) {
+    g.beginPath(); g.roundRect(x, y, w, h, 20); g.fill()
+    const r = Math.min((w - 24) / i.width, (h - 24) / i.height)
+    g.drawImage(i, x + (w - i.width * r) / 2, y + (h - i.height * r) / 2, i.width * r, i.height * r)
+    x += w + gap
+  }
+  return h + 50
+}
+
+export async function dessinerAfficheMvp(m: InfosMvp, sponsors: string[] = []): Promise<HTMLCanvasElement> {
+  const { c, g, logo } = await prepare()
+  const t = mvpTextes(m)
+  logoRond(g, logo, W / 2 - 70, 140, 140)
+  g.fillStyle = C.rose; g.font = display(80); g.fillText('🏅 ' + t.titre, W / 2, 400)
+  // Grand médaillon avec le numéro
+  const halo = g.createRadialGradient(W / 2, 760, 60, W / 2, 760, 330); halo.addColorStop(0, 'rgba(224,69,123,0.55)'); halo.addColorStop(1, 'rgba(224,69,123,0)')
+  g.fillStyle = halo; g.fillRect(0, 420, W, 680)
+  cercle(g, W / 2, 760, 250, C.rose)
+  cercle(g, W / 2, 760, 228, C.ink)
+  g.fillStyle = C.creme; g.font = display(t.badge.length > 2 ? 200 : 300); g.fillText(t.badge, W / 2, t.badge.length > 2 ? 830 : 865)
+  g.fillStyle = C.creme; fitText(g, t.prenom, W - 140, 190); g.fillText(t.prenom, W / 2, 1210)
+  if (t.nom) { g.fillStyle = C.mist; fitText(g, t.nom, W - 160, 110, 700); g.fillText(t.nom, W / 2, 1320) }
+  if (t.ligne) { g.fillStyle = C.rose; g.font = display(56, 700); g.fillText(t.ligne, W / 2, 1410) }
+  if (t.stats.length) {
+    g.fillStyle = C.creme; g.font = display(84); g.fillText(t.stats.join('  ·  '), W / 2, 1530)
+  }
+  const bas = await bandeauSponsors(g, sponsors)
+  g.fillStyle = C.mist; g.font = '600 38px "Inter Variable", sans-serif'; g.fillText(t.pied, W / 2, t.stats.length ? 1625 : 1540)
+  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, 1850 - bas)
   return c
 }
 
