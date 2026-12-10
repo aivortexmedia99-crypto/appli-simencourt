@@ -1,5 +1,6 @@
+import { Link, useNavigate } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, CalendarPlus, X } from 'lucide-react'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import * as api from './api'
@@ -34,6 +35,8 @@ export function SondagesPage() {
   const { member } = useSession()
   const [polls, setPolls] = useState<api.Poll[] | null>(null)
   const [creating, setCreating] = useState(false)
+  const [dates, setDates] = useState(false)
+  const navigate = useNavigate()
   const reload = useCallback(() => { if (member) api.listPolls(member.team_id).then(setPolls) }, [member])
   useEffect(reload, [reload])
   if (!member) return null
@@ -44,6 +47,10 @@ export function SondagesPage() {
       <PageHeader title="Sondages" back="/equipe" action={isCoach && !creating && (
         <button aria-label="Nouveau sondage" className="btn-primary btn-sm" onClick={() => setCreating(true)}><Plus size={16} strokeWidth={2.5} />Nouveau</button>
       )} />
+      {isCoach && !creating && !dates && (
+        <button className="btn-ghost w-full" onClick={() => setDates(true)}><CalendarPlus size={18} />Match à fixer</button>
+      )}
+      {dates && <NewDatePoll teamId={member.team_id} onDone={() => { setDates(false); reload() }} />}
       {creating && <NewPoll teamId={member.team_id} onDone={() => { setCreating(false); reload() }} />}
       {polls === null ? <Loading /> : polls.length === 0 ? <Empty>Aucun sondage pour l'instant.</Empty> : polls.map((p) => {
         const total = p.results.reduce((n, r) => n + r.n, 0)
@@ -66,6 +73,20 @@ export function SondagesPage() {
                 </button>
               )
             })}
+            {p.dates && isCoach && !p.fixe_event && total > 0 && (() => {
+              const best = [...p.results].sort((a, b) => b.n - a.n)
+              return (
+                <div className="flex flex-wrap gap-2">
+                  {best.filter((r) => r.n > 0).slice(0, 2).map((r) => (
+                    <button key={r.idx} className="btn-primary btn-sm" aria-label={`Fixer le ${r.label}`} onClick={async () => {
+                      if (!window.confirm(`Créer le match le ${r.label} ?`)) return
+                      try { const ev = await api.fixerMatch(p.id, r.idx); navigate(`/evenement/${ev}`) } catch { reload() }
+                    }}>Fixer : {r.label}</button>
+                  ))}
+                </div>
+              )
+            })()}
+            {p.fixe_event && <Link to={`/evenement/${p.fixe_event}`} className="block text-sm font-semibold text-win">✅ Match fixé : voir l’événement</Link>}
             <div className="flex justify-between px-1 text-xs text-mist">
               <span>{total} réponse{total > 1 ? 's' : ''}</span>
               {isCoach && <button className="hover:text-rose hover:underline" onClick={async () => { if (window.confirm('Supprimer ce sondage ?')) { await api.deletePoll(p.id); reload() } }}>Supprimer</button>}
@@ -74,5 +95,40 @@ export function SondagesPage() {
         )
       })}
     </section>
+  )
+}
+
+function NewDatePoll({ teamId, onDone }: { teamId: string; onDone: () => void }) {
+  const [adv, setAdv] = useState('')
+  const [dom, setDom] = useState(true)
+  const [comp, setComp] = useState('amical')
+  const [ds, setDs] = useState(['', ''])
+  const [err, setErr] = useState<string | null>(null)
+  return (
+    <div className="card space-y-3">
+      <p className="display text-xl">Match à fixer</p>
+      <p className="text-sm text-mist">Propose des dates : chacune coche celles où elle est dispo, puis tu fixes la meilleure en un clic.</p>
+      <label className="label">Adversaire<input className="input mt-1.5" maxLength={80} value={adv} onChange={(e) => setAdv(e.target.value)} /></label>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="label">Lieu<select className="input mt-1.5" value={dom ? 'd' : 'e'} onChange={(e) => setDom(e.target.value === 'd')}><option value="d">Domicile</option><option value="e">Extérieur</option></select></label>
+        <label className="label">Type<select className="input mt-1.5" value={comp} onChange={(e) => setComp(e.target.value)}><option value="amical">Amical</option><option value="championnat">Championnat (report)</option><option value="coupe">Coupe</option></select></label>
+      </div>
+      {ds.map((d, i) => (
+        <div key={i} className="flex items-end gap-2">
+          <label className="label flex-1">{`Date ${i + 1}`}<input type="datetime-local" className="input mt-1.5" value={d} onChange={(e) => setDs(ds.map((x, j) => (j === i ? e.target.value : x)))} /></label>
+          {ds.length > 2 && <button aria-label={`Retirer la date ${i + 1}`} className="mb-2 rounded-full p-1.5 text-mist hover:text-white" onClick={() => setDs(ds.filter((_, j) => j !== i))}><X size={16} /></button>}
+        </div>
+      ))}
+      {ds.length < 8 && <button className="btn-ghost btn-sm" onClick={() => setDs([...ds, ''])}><Plus size={15} />Autre date</button>}
+      {err && <p role="alert" className="text-sm text-rose">{err}</p>}
+      <div className="flex gap-2">
+        <button className="btn-ghost flex-1" onClick={onDone}>Annuler</button>
+        <button className="btn-primary flex-1" onClick={async () => {
+          const iso = ds.filter(Boolean).map((d) => new Date(d)).filter((d) => !Number.isNaN(d.getTime())).map((d) => d.toISOString())
+          if (!adv.trim() || iso.length < 2) { setErr('Indique l’adversaire et au moins deux dates'); return }
+          try { await api.createDatePoll(teamId, { opponent: adv.trim(), is_home: dom, competition: comp, dates: iso }); onDone() } catch { setErr("Le sondage n'a pas été publié, réessaie.") }
+        }}>Envoyer le sondage</button>
+      </div>
+    </div>
   )
 }

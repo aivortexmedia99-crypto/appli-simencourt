@@ -5,6 +5,7 @@ import { SalonPage } from './SalonPage'
 import * as api from './api'
 import * as prog from './programmes'
 
+vi.mock('./Lectures', () => ({ Lectures: () => null }))
 vi.mock('./programmes', () => ({ listProgrammes: vi.fn(async () => []), programmer: vi.fn(async () => {}), annulerProgramme: vi.fn(async () => {}) }))
 vi.mock('./api', () => ({
   listMessages: vi.fn(), sendMessage: vi.fn(), deleteMessage: vi.fn(), toggleReaction: vi.fn(),

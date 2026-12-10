@@ -5,6 +5,7 @@ import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { CHANNELS, EMOJIS, canRead, canWrite, type Channel } from './channels'
 import * as api from './api'
+import { Lectures } from './Lectures'
 import { annulerProgramme, listProgrammes, programmer, type Programme } from './programmes'
 
 const heure = (iso: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
@@ -56,6 +57,7 @@ export function SalonPage() {
                   <span>{heure(m.created_at)}</span>
                 </header>
                 <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{m.body}</p>
+                {isCoach && ch.id === 'annonces' && <Lectures messageId={m.id} />}
                 <div className="mt-2 flex flex-wrap items-center gap-1">
                   {counts.filter((c) => c.n > 0).map((c) => (
                     <button key={c.e} aria-label={`Réagir ${c.e} à ${m.body}`} onClick={() => api.toggleReaction(m.id, c.e, c.mine).then(reload)}

@@ -56,3 +56,4 @@ select cron.schedule('certificats', '5 8 * * *', 'select private.rappeler_certif
 select cron.schedule('rappel-veille', '4 * * * *', 'select private.rappel_veille()');
 select cron.schedule('messages-programmes', '* * * * *', 'select private.envoyer_programmes()');
 select cron.schedule('purge-candidatures', '23 4 * * 1', 'select private.purger_candidatures()');
+select cron.schedule('recap-dimanche', '6 * * * 0', 'select private.recap_dimanche()');

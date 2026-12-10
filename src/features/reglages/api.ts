@@ -1,11 +1,11 @@
 import { supabase } from '../../lib/supabase'
 import type { Channel } from '../messages/channels'
 
-export type Kind = 'rappel_veille' | 'coup_envoi' | 'sondages' | 'anniversaires' | 'ressenti' | 'taches'
+export type Kind = 'recap' | 'rappel_veille' | 'coup_envoi' | 'sondages' | 'anniversaires' | 'ressenti' | 'taches'
 export type Prefs = { muted_channels: Channel[]; notif_buts: boolean; muted_kinds: Kind[] }
 export const KINDS: [Kind, string][] = [
   ['rappel_veille', 'Rappel la veille du match'], ['coup_envoi', 'Coup d’envoi des matchs'], ['sondages', 'Nouveaux sondages'],
-  ['anniversaires', 'Anniversaires'], ['ressenti', 'Ressenti après match'], ['taches', 'Tâches confiées'],
+  ['recap', 'Récap du dimanche soir'], ['anniversaires', 'Anniversaires'], ['ressenti', 'Ressenti après match'], ['taches', 'Tâches confiées'],
 ]
 
 export async function getPrefs(memberId: string): Promise<Prefs> {
