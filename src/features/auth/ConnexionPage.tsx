@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { useSession } from './AuthProvider'
 import { LoginButtons } from './LoginButtons'
 
@@ -12,6 +12,7 @@ export function ConnexionPage() {
         <p className="mt-2 text-mist">Pas de mot de passe : on t'envoie un lien, ou tu passes par Google.</p>
       </div>
       <LoginButtons returnTo={window.location.origin + '/'} />
+      <p className="text-center text-xs text-mist">En te connectant, tu pourras lire et accepter notre <Link to="/confidentialite" className="underline underline-offset-4">politique de confidentialité</Link>.</p>
     </section>
   )
 }

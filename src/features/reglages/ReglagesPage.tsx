@@ -1,3 +1,4 @@
+import { MesDonnees } from '../rgpd/MesDonnees'
 import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { Bell } from 'lucide-react'
@@ -85,6 +86,7 @@ export function ReglagesPage() {
       <MaFiche />
       <MaLicence />
       <UrgenceCard />
+      <MesDonnees />
       <button className="btn-ghost w-full text-mist hover:text-white" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>
     </section>
   )

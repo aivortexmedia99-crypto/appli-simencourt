@@ -2,6 +2,9 @@ import { Routes, Route, Navigate, Link } from 'react-router'
 import { QuizPage } from './features/progres/QuizPage'
 import { ObjectifsPage } from './features/progres/ObjectifsPage'
 import { PostesPage } from './features/progres/PostesPage'
+import { ConfidentialitePage } from './features/rgpd/ConfidentialitePage'
+import { AccordConfidentialite } from './features/rgpd/AccordConfidentialite'
+import { MesDonnees } from './features/rgpd/MesDonnees'
 import { RecuPage } from './features/club/RecuPage'
 import { ActusPage } from './features/club/ActusPage'
 import { LettrePage } from './features/club/LettrePage'
@@ -78,13 +81,14 @@ function Membres({ children }: { children: React.ReactNode }) {
   const { session, member, loading } = useSession()
   if (loading) return <div className="mx-auto max-w-md px-5 pt-10"><Loading /></div>
   if (!session) return <Navigate to="/connexion" replace />
-  if (!member) return <div className="mx-auto max-w-md px-5 pt-16"><Empty>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</Empty></div>
-  return <>{children}<BottomNav /></>
+  if (!member) return <AccordConfidentialite><div className="mx-auto max-w-md space-y-4 px-5 pt-16"><Empty>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</Empty><MesDonnees /></div></AccordConfidentialite>
+  return <AccordConfidentialite>{children}<BottomNav /></AccordConfidentialite>
 }
 
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/confidentialite" element={<ConfidentialitePage />} />
       <Route path="/connexion" element={<Shell><ConnexionPage /></Shell>} />
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
       <Route path="/club/:slug" element={<Shell><PagePublique /></Shell>} />

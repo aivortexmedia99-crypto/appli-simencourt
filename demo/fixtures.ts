@@ -61,6 +61,7 @@ export const db = {
   blessures: [{ id: 'b1', member_id: 'm3', zone: 'cheville', description: 'Entorse sur un appui à l’entraînement', debut: day(-6).slice(0, 10), etape: 'soins', retour_prevu: day(10).slice(0, 10) }], message_reactions: [],
 }
 export const rpcs = {
+  ma_version_confidentialite: new URLSearchParams(globalThis.location?.search ?? '').get('accord') === '0' ? null : 1,
   nb_abonnes: 38,
   recu: { numero: 'R2026-3F9A21', club: 'Simencourt Féminin FC', joueuse: 'Sandrine S.', montant_cents: 9000, methode: 'cheque', paid_on: '2026-10-01', saison: '2026-2027', president: 'Sandrine Sebille', tresoriere: 'Manon Dupuis' },
   mon_parrainage: [{ accueillies: 1, en_attente: 1 }],

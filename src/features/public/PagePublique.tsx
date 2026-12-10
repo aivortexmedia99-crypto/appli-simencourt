@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams, Link } from 'react-router'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { formatKickoff } from '../../lib/dates'
 import { Empty, Initials, Loading } from '../../ui/PageHeader'
@@ -134,6 +134,7 @@ export function PagePublique() {
         <p className="eyebrow mb-3 px-1">Suivez le club</p>
         <Reseaux />
       </section>
+      <p className="pb-4 text-center text-xs text-mist"><Link to="/confidentialite" className="underline underline-offset-4">Confidentialité</Link></p>
     </div>
   )
 }
