@@ -55,8 +55,8 @@ function Shell({ children }: { children?: React.ReactNode }) {
 }
 
 /** Pages de l'appli : chaque page porte son propre en-tête. */
-function AppPage({ children }: { children: React.ReactNode }) {
-  return <Membres><TirerPourActualiser><main className="page-enter mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">{children}</main></TirerPourActualiser></Membres>
+function AppPage({ children, large }: { children: React.ReactNode; large?: boolean }) {
+  return <Membres><TirerPourActualiser><main className={`page-enter mx-auto max-w-md ${large ? 'landscape:max-w-5xl' : ''} px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32`}>{children}</main></TirerPourActualiser></Membres>
 }
 
 /** Pages réservées aux membres connectés. */
@@ -78,7 +78,7 @@ export function AppRoutes() {
       <Route path="/installer" element={<Shell><InstallerPage /></Shell>} />
       <Route path="/" element={<AppPage><AccueilPage /></AppPage>} />
       <Route path="/classement" element={<AppPage><ClassementPage /></AppPage>} />
-      <Route path="/match/:id" element={<AppPage><FeuillePage /></AppPage>} />
+      <Route path="/match/:id" element={<AppPage large><FeuillePage /></AppPage>} />
       <Route path="/stats" element={<AppPage><StatsPage /></AppPage>} />
       <Route path="/messages" element={<AppPage><MessagesPage /></AppPage>} />
       <Route path="/messages/:channel" element={<AppPage><SalonPage /></AppPage>} />

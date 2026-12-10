@@ -10,7 +10,10 @@ import { VotePanel } from '../vote/VotePanel'
 import { AfficheMvpButton, AfficheResultatButton } from '../affiches/AfficheButtons'
 import { RessentiPanel } from '../honneur/RessentiPanel'
 import { RapportCoach } from './RapportCoach'
-import { CloudOff } from 'lucide-react'
+import { CloudOff, Maximize2 } from 'lucide-react'
+import { Frise } from './Frise'
+import { Celebration } from './Celebration'
+import { ScoreGeant } from './ScoreGeant'
 import { appliquer, envoyer, fileAttente, garderCopie, lireCopie, mettreEnFile, type Op } from './offline'
 
 type Step =
@@ -33,6 +36,7 @@ function onField(lineup: Lineup[], actions: Action[]): Set<string> {
 export function FeuillePage() {
   const { id = '' } = useParams()
   const { member } = useSession()
+  const [plein, setPlein] = useState(false)
   const [ev, setEv] = useState<api.EventLite | null>(null)
   const [sheet, setSheet] = useState<Sheet | null | undefined>(undefined)
   const [lineup, setLineup] = useState<Lineup[]>([])
@@ -111,6 +115,7 @@ export function FeuillePage() {
 
   const minute = currentMinute(sheet, now)
   const sc = score(actions)
+  const statutTexte = sheet.status === 'avant' ? 'Avant le match' : sheet.status === 'mi_temps' ? 'Mi-temps' : sheet.status === 'termine' ? 'Terminé' : `${sheet.status === 'seconde' ? '2e' : '1re'} mi-temps · ${minute}'`
   const live = sheet.status === 'premiere' || sheet.status === 'seconde'
 
   async function save(a: Partial<api.NewAction>) {
@@ -136,15 +141,18 @@ export function FeuillePage() {
   const fieldIds = [...field]
 
   return (
-    <div className="space-y-4">
-      <PageHeader back kicker="Feuille de match" />
+    <div className="space-y-4 landscape:grid landscape:grid-cols-2 landscape:items-start landscape:gap-x-6 landscape:gap-y-4 landscape:space-y-0 [&>*]:landscape:min-w-0">
+      <div className="landscape:col-span-2"><PageHeader back kicker="Feuille de match" /></div>
+      <Celebration actions={actions} nom={(x) => name.get(x) ?? '?'} />
+      {plein && <ScoreGeant nous={sc.nous} adverse={sc.adverse} adversaire={ev.opponent ?? 'Adversaire'} statut={statutTexte} onFermer={() => setPlein(false)} />}
       {enAttente > 0 && (
         <p role="status" className="-mt-2 flex items-center gap-2 rounded-2xl bg-draw/15 px-4 py-3 text-sm text-draw ring-1 ring-inset ring-draw/30">
           <CloudOff size={17} className="shrink-0" />
           {`Hors connexion : ${enAttente} action${enAttente > 1 ? 's' : ''} en attente, envoi automatique dès que le réseau revient.`}
         </p>
       )}
-      <section className="pitch -mt-4 rounded-[2rem] px-5 py-6 text-center ring-1 ring-inset ring-line">
+      <section className="pitch relative -mt-4 rounded-[2rem] px-5 py-6 text-center ring-1 ring-inset ring-line landscape:mt-0">
+        <button aria-label="Score en plein écran" onClick={() => setPlein(true)} className="absolute right-3 top-3 rounded-full p-2 text-mist hover:bg-white/10 hover:text-white"><Maximize2 size={18} /></button>
         <div className="flex items-center justify-center gap-2">
           {live && <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose" /></span>}
           <p className={`num text-lg font-bold ${live ? 'text-rose' : 'text-mist'}`}>{sheet.status === 'avant' ? 'Avant le match' : sheet.status === 'mi_temps' ? 'Mi-temps' : sheet.status === 'termine' ? 'Terminé' : `${minute}'`}</p>
@@ -222,6 +230,7 @@ export function FeuillePage() {
 
       <section>
         <h3 className="display mb-3 text-xl">Déroulé</h3>
+        {actions.length > 0 && <div className="mb-3"><Frise actions={actions} duree={sheet.duree} nom={(x) => name.get(x) ?? '?'} adversaire={ev.opponent ?? 'Adversaire'} /></div>}
         {actions.length === 0 ? <Empty>Aucune action pour l'instant.</Empty> : (
           <ul className="list-group text-sm">
             {[...actions].reverse().map((a) => <li key={a.id} className={`flex gap-3 px-5 py-3 ${a.side === 'adverse' ? 'text-white/70' : ''}`}><span className="num w-8 shrink-0 text-base font-bold text-rose">{a.minute}'</span><span>{label(a)}</span></li>)}
