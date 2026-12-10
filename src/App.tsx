@@ -1,4 +1,8 @@
 import { Routes, Route, Navigate, Link } from 'react-router'
+import { RecuPage } from './features/club/RecuPage'
+import { ActusPage } from './features/club/ActusPage'
+import { LettrePage } from './features/club/LettrePage'
+import { DesabonnerPage } from './features/club/DesabonnerPage'
 import { CyclePage } from './features/joueuses/CyclePage'
 import { ParrainagePage } from './features/joueuses/ParrainagePage'
 import { BienvenuePage } from './features/joueuses/BienvenuePage'
@@ -82,6 +86,7 @@ export function AppRoutes() {
       <Route path="/rejoindre/:token" element={<Shell><RejoindrePage /></Shell>} />
       <Route path="/club/:slug" element={<Shell><PagePublique /></Shell>} />
       <Route path="/r/:token" element={<Shell><ReponseRapidePage /></Shell>} />
+      <Route path="/desabonner/:jeton" element={<Shell><DesabonnerPage /></Shell>} />
       <Route path="/installer" element={<Shell><InstallerPage /></Shell>} />
       <Route path="/" element={<AppPage><AccueilPage /></AppPage>} />
       <Route path="/classement" element={<AppPage><ClassementPage /></AppPage>} />
@@ -110,6 +115,9 @@ export function AppRoutes() {
       <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />
       <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
       <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
+      <Route path="/recu/:id" element={<AppPage><RecuPage /></AppPage>} />
+      <Route path="/actus" element={<AppPage><ActusPage /></AppPage>} />
+      <Route path="/lettre" element={<AppPage><LettrePage /></AppPage>} />
       <Route path="/cycle" element={<AppPage><CyclePage /></AppPage>} />
       <Route path="/parrainage" element={<AppPage><ParrainagePage /></AppPage>} />
       <Route path="/bienvenue" element={<AppPage><BienvenuePage /></AppPage>} />

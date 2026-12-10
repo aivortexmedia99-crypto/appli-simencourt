@@ -4,7 +4,7 @@ import { CalendarDays, MapPin } from 'lucide-react'
 import { formatKickoff } from '../../lib/dates'
 import { Empty, Initials, Loading } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
-import { getPagePublique, laisserMessage, logoUrl, postuler, pronostiquerPublic, type Direct, type MatchPublic, type PagePublic } from './api'
+import { getPagePublique, laisserMessage, logoUrl, postuler, pronostiquerPublic, type Direct, type MatchPublic, type PagePublic, sAbonner } from './api'
 import { POSTES } from '../fiche/MaFiche'
 import { currentMinute } from '../match/logic'
 
@@ -39,6 +39,18 @@ export function PagePublique() {
         </section>
       )}
 
+      {p.actus && p.actus.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="eyebrow px-1">Actus du club</h3>
+          {p.actus.map((a) => (
+            <article key={a.created_at + a.titre} className="card space-y-1.5">
+              <p className="text-xs text-mist">{new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' }).format(new Date(a.created_at))}</p>
+              <h2 className="text-lg font-semibold">{a.titre}</h2>
+              <p className="whitespace-pre-wrap break-words text-white/85">{a.texte}</p>
+            </article>
+          ))}
+        </section>
+      )}
       {p.prochain && !p.direct && <PronoSupporter slug={slug} adversaire={p.prochain.opponent ?? 'Adversaire'} classement={p.pronos ?? []} />}
 
       {p.a_venir.length > 1 && <Calendrier matchs={p.a_venir.slice(1)} />}
@@ -96,6 +108,7 @@ export function PagePublique() {
       <LivreOr slug={slug} messages={p.livre_or ?? []} />
 
       <ViensEssayer slug={slug} />
+      <InscriptionLettre slug={slug} />
 
       {p.sponsors && p.sponsors.length > 0 && (
         <section>
@@ -309,6 +322,32 @@ function LivreOr({ slug, messages }: { slug: string; messages: { pseudo: string;
           }}>Laisser mon message</button>
         </>}
       </div>
+    </section>
+  )
+}
+
+/** Inscription à la lettre aux supporters (e-mail, sans compte). */
+function InscriptionLettre({ slug }: { slug: string }) {
+  const [email, setEmail] = useState('')
+  const [ok, setOk] = useState(false)
+  const [etat, setEtat] = useState<'saisie' | 'merci'>('saisie')
+  const [err, setErr] = useState<string | null>(null)
+  if (etat === 'merci') return <section className="card text-center"><p className="font-semibold">Inscription faite 💌 À bientôt dans ta boîte mail !</p></section>
+  return (
+    <section className="card space-y-3">
+      <p className="eyebrow">Lettre du club</p>
+      <h3 className="display text-2xl">Les nouvelles par e-mail</h3>
+      <label className="label">Ton e-mail<input type="email" className="input mt-1" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+      <label className="flex items-start gap-3 text-sm text-white/85">
+        <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-rose" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        J’accepte de recevoir la lettre du club. Désinscription en un clic dans chaque e-mail.
+      </label>
+      {err && <p role="alert" className="text-sm text-rose">{err}</p>}
+      <button className="btn-primary w-full" onClick={async () => {
+        if (!ok) { setErr('Coche la case pour t’inscrire.'); return }
+        try { await sAbonner(slug, email.trim(), true); setEtat('merci') }
+        catch (e) { setErr((e as Error).message === 'email_invalide' ? 'Cette adresse e-mail n’est pas valide.' : 'L’inscription a échoué, réessaie.') }
+      }}>Je m’inscris</button>
     </section>
   )
 }

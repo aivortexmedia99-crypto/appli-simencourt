@@ -14,6 +14,7 @@ test('joueuse : payé, reste à payer et lien HelloAsso', async () => {
   render(withSession(<CotisationsPage />, { member: memberOf('joueuse') }))
   expect(await screen.findByText('Reste à payer : 50,00 €')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Payer en ligne avec HelloAsso' })).toHaveAttribute('href', 'https://www.helloasso.com/associations/x')
+  expect(screen.getByRole('link', { name: /Reçu/ })).toHaveAttribute('href', '/recu/p')
 })
 
 test('coach : tableau, enregistrement d\'un paiement et relance', async () => {

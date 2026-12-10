@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { BellRing, ChevronDown, Plus, SlidersHorizontal } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
@@ -72,7 +73,7 @@ export function CotisationsPage() {
         )}
         {mine.length > 0 && (
           <ul className="list-group text-sm">
-            {mine.map((p) => <li key={p.id} className="px-5 py-3">{new Date(p.paid_on).toLocaleDateString('fr-FR')} · {euros(p.montant_cents)} · {METHODES.find((m) => m[0] === p.methode)?.[1]}</li>)}
+            {mine.map((p) => <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3"><span>{new Date(p.paid_on).toLocaleDateString('fr-FR')} · {euros(p.montant_cents)} · {METHODES.find((m) => m[0] === p.methode)?.[1]}</span><Link to={`/recu/${p.id}`} className="shrink-0 text-sm font-semibold text-rose underline underline-offset-4">Reçu</Link></li>)}
           </ul>
         )}
         <p className="px-1 text-xs leading-relaxed text-mist">Un paiement en espèces, chèque ou virement apparaît ici dès qu'un dirigeant l'a enregistré.</p>

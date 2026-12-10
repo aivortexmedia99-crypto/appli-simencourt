@@ -55,9 +55,13 @@ export const db = {
     { id: 'ac3', event_id: '2c59136c-ce15-4286-8ce9-dd66041e0a83', side: 'nous', kind: 'jaune', minute: 38, member_id: 'm2', assist_member_id: null, member_out_id: null, opp_number: null, opp_name: null, created_at: '' },
     { id: 'ac4', event_id: '2c59136c-ce15-4286-8ce9-dd66041e0a83', side: 'nous', kind: 'but', minute: 59, member_id: 'm7', assist_member_id: null, member_out_id: null, opp_number: null, opp_name: null, created_at: '' },
   ], compositions: [], invites: [], emergency_contacts: [{ member_id: 'm0', nom: 'Paul Sebille', tel: '06 11 22 33 44', lien: 'Frère', infos: null }, { member_id: 'm2', nom: 'Nadine D.', tel: '06 98 76 54 32', lien: 'Mère', infos: 'Asthme : Ventoline dans le sac' }],
+  actus: [{ id: 'ac1', team_id: T, titre: 'Tournoi de Noël le 20 décembre', texte: 'Venez nombreux au stade : buvette, tombola et match des mamans !', publiee: true, created_at: day(-2) }],
+  lettres: [{ id: 'le1', team_id: T, sujet: 'Les news de novembre', envoyee_le: day(-10), nb_envois: 38 }],
   blessures: [{ id: 'b1', member_id: 'm3', zone: 'cheville', description: 'Entorse sur un appui à l’entraînement', debut: day(-6).slice(0, 10), etape: 'soins', retour_prevu: day(10).slice(0, 10) }], message_reactions: [],
 }
 export const rpcs = {
+  nb_abonnes: 38,
+  recu: { numero: 'R2026-3F9A21', club: 'Simencourt Féminin FC', joueuse: 'Sandrine S.', montant_cents: 9000, methode: 'cheque', paid_on: '2026-10-01', saison: '2026-2027', president: 'Sandrine Sebille', tresoriere: 'Manon Dupuis' },
   mon_parrainage: [{ accueillies: 1, en_attente: 1 }],
   marraines: [{ member_id: 'm2', n: 2 }, { member_id: 'm1', n: 1 }],
   blessees_actives: [{ member_id: 'm3', zone: 'cheville', etape: 'soins', retour_prevu: null }],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, Moon, Sparkles, Heart, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, HeartPulse, Flame, Moon, Sparkles, Heart, Newspaper, Send, ShieldAlert, Inbox, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -80,6 +80,8 @@ export function PlusPage() {
       ]} />
       <ReferentePanel />
       <Group title="Vie du club" items={[
+        { to: '/actus', Icon: Newspaper, label: 'Actus', desc: 'Les nouvelles du club, aussi sur la page supporters' },
+        ...(member.role === 'coach' ? [{ to: '/lettre', Icon: Send, label: 'Lettre aux supporters', desc: 'Un e-mail à tous les inscrits' }] : []),
         { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },
         { to: '/photos', Icon: Camera, label: 'Photos', desc: 'Les albums des matchs' },
         { to: '/materiel', Icon: Package, label: 'Matériel', desc: 'Maillots, chasubles, ballons : qui a quoi' },

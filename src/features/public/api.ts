@@ -10,6 +10,7 @@ export type PagePublic = {
   pronos?: { nom: string; points: number; exacts: number }[]
   videos?: { titre: string; url: string; opponent: string | null; starts_at: string }[]
   livre_or?: { pseudo: string; message: string; created_at: string }[]
+  actus?: { titre: string; texte: string; created_at: string }[]
 }
 export type Direct = {
   opponent: string | null; is_home: boolean | null; statut: 'premiere' | 'mi_temps' | 'seconde' | 'termine'
@@ -48,5 +49,9 @@ export async function ouvrirPage(teamId: string, slug: string): Promise<void> {
 }
 export async function fermerPage(teamId: string): Promise<void> {
   const { error } = await supabase.rpc('fermer_page_publique', { p_team: teamId })
+  if (error) throw new Error(error.message)
+}
+export async function sAbonner(slug: string, email: string, consentement: boolean): Promise<void> {
+  const { error } = await supabase.rpc('s_abonner', { p_slug: slug, p_email: email, p_consentement: consentement })
   if (error) throw new Error(error.message)
 }

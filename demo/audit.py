@@ -3,7 +3,7 @@ import sys, asyncio, json
 from playwright.async_api import async_playwright
 PAGES = ['/', '/calendrier', '/evenement/fc6a5369-681f-4fdc-8a66-a323f418161e', '/messages', '/messages/equipe', '/classement',
   '/match/fc6a5369-681f-4fdc-8a66-a323f418161e', '/equipe', '/compo/fc6a5369-681f-4fdc-8a66-a323f418161e', '/cotisations', '/sondages',
-  '/photos', '/membres', '/stats', '/reglages', '/bilan', '/tresorerie', '/stades', '/connexion', '/licences', '/materiel', '/tenues', '/sponsors', '/recrutement', '/club/simencourt-feminin', '/defis', '/livre-or', '/exercices', '/blessures', '/echauffement', '/signaler', '/signalements', '/cycle', '/parrainage', '/bienvenue']
+  '/photos', '/membres', '/stats', '/reglages', '/bilan', '/tresorerie', '/stades', '/connexion', '/licences', '/materiel', '/tenues', '/sponsors', '/recrutement', '/club/simencourt-feminin', '/defis', '/livre-or', '/exercices', '/blessures', '/echauffement', '/signaler', '/signalements', '/cycle', '/parrainage', '/bienvenue', '/recu/x', '/actus', '/lettre', '/desabonner/11111111-2222-3333-4444-555555555555']
 JS = r'''() => {
   const W = innerWidth, out = []
   const clip = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/hidden|clip|auto|scroll/.test(s.overflowX)) return p } return null }

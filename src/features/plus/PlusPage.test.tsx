@@ -38,3 +38,12 @@ test('joueuses : parrainage, guide, et le cycle seulement pour les joueuses', ()
   render(withSession(<PlusPage />, { member: memberOf('parent') }))
   expect(screen.queryByRole('link', { name: /Mon cycle/ })).not.toBeInTheDocument()
 })
+
+test('actus pour tous, lettre aux supporters pour le coach', () => {
+  const { unmount } = render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
+  expect(screen.getByRole('link', { name: /Actus/ })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Lettre aux supporters/ })).not.toBeInTheDocument()
+  unmount()
+  render(withSession(<PlusPage />, { member: memberOf('coach') }))
+  expect(screen.getByRole('link', { name: /Lettre aux supporters/ })).toBeInTheDocument()
+})
