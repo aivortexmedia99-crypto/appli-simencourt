@@ -9,6 +9,7 @@ import { can, ROLE_LABELS, type Role } from '../../lib/roles'
 import { listMembers, setRole, setBureau, removeMember, listLiens, lier, delier, type Lien, type Membre } from './api'
 import { BUREAUX, BUREAU_LABELS, type Bureau } from '../../lib/bureau'
 import { listFiches, listUrgences, type FichePublique } from '../fiche/api'
+import { blesseesActives } from '../sante/api'
 
 const ROLES: Role[] = ['coach', 'arbitre', 'joueuse', 'parent']
 const SELECT = 'max-w-full rounded-lg bg-white/[0.07] py-1 pl-2 pr-1 text-xs font-semibold text-white/90 ring-1 ring-inset ring-line outline-none focus:ring-rose'
@@ -23,6 +24,7 @@ export function MembresPage() {
   const [error, setError] = useState<string | null>(null)
   const [fiches, setFiches] = useState<Map<string, FichePublique>>(new Map())
   const [urgences, setUrgences] = useState<Map<string, string>>(new Map())
+  const [blessees, setBlessees] = useState<Map<string, string>>(new Map())
   const [absences, setAbsences] = useState<Absence[]>([])
   const [liens, setLiens] = useState<Lien[]>([])
   const isCoach = !!member && can(member.role, 'inviter')
@@ -34,6 +36,7 @@ export function MembresPage() {
     listLiens().then(setLiens).catch(() => {})
     if (member.role === 'coach') {
       listUrgences().then(setUrgences).catch(() => {})
+      blesseesActives(member.team_id).then(setBlessees).catch(() => {})
       listAbsencesEquipe(member.team_id).then(setAbsences).catch(() => {})
     }
   }, [member])
@@ -93,6 +96,7 @@ export function MembresPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{m.display_name}</span>
                       {f?.poste && <span className="block truncate text-xs text-mist">{f.poste}</span>}
+                      {blessees.get(m.id) && <span className="block truncate text-xs font-semibold text-rose">🩹 Blessée ({blessees.get(m.id)!.toLowerCase()})</span>}
                       {urgences.get(m.id) && <span className="block truncate text-xs text-mist">🚑 {urgences.get(m.id)}</span>}
                       {m.role === 'parent' && (() => {
                         const filles = liens.filter((l) => l.parent_id === m.id).map((l) => list.find((x) => x.id === l.joueuse_id)).filter((x): x is Membre => !!x)

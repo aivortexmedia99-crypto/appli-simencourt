@@ -6,6 +6,7 @@ import type { Event } from '../calendar/api'
 import { listTeamMembers, listConvocations, convoquer, subscribeConvocations, respondMine, relancerNonReponses, type TeamMember, type Convocation } from './api'
 import { buildWhatsappConvocation, countLabel, countStatuses, STATUS_LABELS, type Status } from './format'
 import { RepondreButtons } from './RepondreButtons'
+import { blesseesActives } from '../sante/api'
 
 const ORDER: Status[] = ['presente', 'incertaine', 'en_attente', 'absente']
 const DOT: Record<Status, string> = { presente: 'bg-win', incertaine: 'bg-draw', absente: 'bg-loss', en_attente: 'bg-white/25' }
@@ -42,11 +43,13 @@ export function ConvocationPanel({ event, compact = false }: { event: Event; com
   const [picked, setPicked] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [relance, setRelance] = useState<string | null>(null)
+  const [blessees, setBlessees] = useState<Map<string, string>>(new Map())
   const isCoach = !!member && can(member.role, 'convoquer')
 
   const reload = useCallback(() => { listConvocations(event.id).then(setConvs) }, [event.id])
   useEffect(() => {
     if (member) listTeamMembers(member.team_id).then(setMembers)
+    if (member && can(member.role, 'convoquer')) blesseesActives(member.team_id).then(setBlessees).catch(() => {})
     reload()
     return subscribeConvocations(event.id, reload)
   }, [event.id, member, reload])
@@ -104,7 +107,7 @@ export function ConvocationPanel({ event, compact = false }: { event: Event; com
           <p className="display text-xl">Convoquer</p>
           {convoquables.length === 0 ? <p className="text-sm text-mist">Tout le monde est déjà convoqué.</p> : (
             <>
-              <button type="button" className="text-sm font-semibold text-rose hover:underline" onClick={() => setPicked(convoquables.filter((m) => m.role === 'joueuse').map((m) => m.id))}>
+              <button type="button" className="text-sm font-semibold text-rose hover:underline" onClick={() => setPicked(convoquables.filter((m) => m.role === 'joueuse' && !blessees.has(m.id)).map((m) => m.id))}>
                 Toutes les joueuses
               </button>
               {convoquables.map((m) => (
@@ -112,6 +115,7 @@ export function ConvocationPanel({ event, compact = false }: { event: Event; com
                   <input type="checkbox" aria-label={m.display_name} checked={picked.includes(m.id)} className="h-5 w-5 accent-rose"
                     onChange={(e) => setPicked((p) => (e.target.checked ? [...p, m.id] : p.filter((x) => x !== m.id)))} />
                   <span>{m.display_name}</span>{m.role === 'arbitre' && <span className="chip">arbitre</span>}
+                  {blessees.has(m.id) && <span className="chip text-rose">🩹 {blessees.get(m.id)!.toLowerCase()}</span>}
                 </label>
               ))}
               <button type="button" disabled={picked.length === 0} className="btn-primary w-full"

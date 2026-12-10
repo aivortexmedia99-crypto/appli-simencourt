@@ -5,6 +5,7 @@ import { makeEvent } from '../../test/fixtures'
 import { ConvocationPanel } from './ConvocationPanel'
 import * as api from './api'
 
+vi.mock('../sante/api', () => ({ blesseesActives: vi.fn(async () => new Map([['j2', 'Genou']])) }))
 vi.mock('./api', () => ({
   listTeamMembers: vi.fn(), listConvocations: vi.fn(), convoquer: vi.fn(), subscribeConvocations: vi.fn(), respondMine: vi.fn(), relancerNonReponses: vi.fn(async () => 2),
 }))
@@ -74,4 +75,12 @@ test('pas de bouton de relance pour une joueuse', async () => {
   render(withSession(<ConvocationPanel event={makeEvent()} />, { member: memberOf('joueuse', { id: 'j1' }) }))
   await screen.findByText(/sans réponse/)
   expect(screen.queryByRole('button', { name: /Relancer/ })).not.toBeInTheDocument()
+})
+
+test('les blessées sont signalées et « Toutes les joueuses » les laisse de côté', async () => {
+  render(withSession(<ConvocationPanel event={makeEvent()} />, { member: memberOf('coach') }))
+  expect(await screen.findByText('🩹 genou')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Toutes les joueuses' }))
+  expect(screen.getByLabelText('Léa M.')).toBeChecked()
+  expect(screen.getByLabelText('Chloé D.')).not.toBeChecked()
 })

@@ -13,6 +13,7 @@ import { Apparence } from './Apparence'
 import { MaPhoto } from '../visuels/MaPhoto'
 import { AbsencesPanel } from '../absences/AbsencesPanel'
 import { AgendaTelephone } from './AgendaTelephone'
+import { UrgenceCard } from '../sante/UrgenceCard'
 
 export function ReglagesPage() {
   const { member } = useSession()
@@ -83,6 +84,7 @@ export function ReglagesPage() {
       <MaPhoto />
       <MaFiche />
       <MaLicence />
+      <UrgenceCard />
       <button className="btn-ghost w-full text-mist hover:text-white" onClick={() => signOut().then(() => window.location.assign('/connexion'))}>Se déconnecter</button>
     </section>
   )

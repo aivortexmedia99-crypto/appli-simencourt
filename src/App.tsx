@@ -1,4 +1,7 @@
 import { Routes, Route, Navigate, Link } from 'react-router'
+import { BlessuresPage } from './features/sante/BlessuresPage'
+import { EchauffementPage } from './features/sante/EchauffementPage'
+import { SignalerPage, SignalementsPage } from './features/sante/SignalerPage'
 import { CLUB_NAME } from './lib/club'
 import { Empty, Loading } from './ui/PageHeader'
 import { useSession } from './features/auth/AuthProvider'
@@ -104,6 +107,10 @@ export function AppRoutes() {
       <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />
       <Route path="/membres" element={<AppPage><MembresPage /></AppPage>} />
       <Route path="/calendrier" element={<AppPage><CalendrierPage /></AppPage>} />
+      <Route path="/blessures" element={<AppPage><BlessuresPage /></AppPage>} />
+      <Route path="/echauffement" element={<AppPage><EchauffementPage /></AppPage>} />
+      <Route path="/signaler" element={<AppPage><SignalerPage /></AppPage>} />
+      <Route path="/signalements" element={<AppPage><SignalementsPage /></AppPage>} />
       <Route path="/evenement/:id" element={<AppPage><EvenementPage /></AppPage>} />
     </Routes>
   )

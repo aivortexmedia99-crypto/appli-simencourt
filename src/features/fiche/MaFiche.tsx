@@ -41,12 +41,8 @@ export function MaFiche() {
         </label>
       </div>
       <p className="-mt-1 text-xs text-mist">Pour souhaiter ton anniversaire (sans l'année).</p>
-      <label className="label">Contact d'urgence (nom)<input className={input} maxLength={60} value={f.urgence_nom} onChange={(e) => setF({ ...f, urgence_nom: e.target.value })} /></label>
-      <label className="label">Téléphone d'urgence<input className={input} type="tel" maxLength={20} value={f.urgence_tel} onChange={(e) => setF({ ...f, urgence_tel: e.target.value })} /></label>
-      <p className="text-xs text-mist">Le contact d'urgence n'est visible que par toi et les coachs/dirigeants.</p>
       {msg && <p role="status" className="text-sm">{msg}</p>}
       <button className="btn-primary w-full" onClick={async () => {
-        if (f.urgence_tel && !/^[0-9 +().-]{6,20}$/.test(f.urgence_tel)) { setMsg('Numéro de téléphone invalide'); return }
         if ((f.birth_day === null) !== (f.birth_month === null)) { setMsg('Indique le jour et le mois de naissance'); return }
         try { await saveFiche(member.id, f); setMsg('Fiche enregistrée ✅') } catch { setMsg("L'enregistrement a échoué, réessaie.") }
       }}>Enregistrer ma fiche</button>

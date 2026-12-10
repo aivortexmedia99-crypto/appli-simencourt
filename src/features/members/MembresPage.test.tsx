@@ -5,6 +5,7 @@ import { MembresPage } from './MembresPage'
 import * as api from './api'
 
 vi.mock('../absences/api', () => ({ listAbsencesEquipe: vi.fn(async () => [{ id: 'x', member_id: 'j1', starts_on: '2026-12-01', ends_on: '2026-12-20', motif: 'blessure', note: null }]) }))
+vi.mock('../sante/api', () => ({ blesseesActives: vi.fn(async () => new Map([['j1', 'Cheville']])) }))
 vi.mock('../invites/InvitesPanel', () => ({ InvitesPanel: () => null }))
 vi.mock('../fiche/api', () => ({
   listFiches: vi.fn(async () => new Map([['j1', { member_id: 'j1', poste: 'Gardienne', numero: 1 }]])),
@@ -86,4 +87,9 @@ test('le rattachement est visible et se retire', async () => {
   render(withSession(<MembresPage />, { member: memberOf('coach') }))
   await userEvent.click(await screen.findByRole('button', { name: 'Retirer le lien Marie P. – Léa M.' }))
   expect(api.delier).toHaveBeenCalledWith('p1', 'j1')
+})
+
+test('le staff voit qui est blessée', async () => {
+  render(withSession(<MembresPage />, { member: memberOf('coach') }))
+  expect(await screen.findByText('🩹 Blessée (cheville)')).toBeInTheDocument()
 })

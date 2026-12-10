@@ -4,6 +4,9 @@ import { PlusPage } from './PlusPage'
 vi.mock('../visuels/CouleurEquipe', () => ({ CouleurEquipe: () => null }))
 vi.mock('../visuels/PhotoEquipeCard', () => ({ PhotoEquipeCard: () => null }))
 vi.mock('../equipes/EquipesPanel', () => ({ EquipesPanel: () => null }))
+vi.mock('../sante/ReferentePanel', () => ({ ReferentePanel: () => null }))
+const refId = vi.hoisted(() => ({ v: null as string | null }))
+vi.mock('../sante/api', () => ({ getReferenteId: vi.fn(async () => refId.v) }))
 
 test('liens vers toutes les rubriques', () => {
   render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
@@ -16,4 +19,14 @@ test('la trésorerie n’apparaît que pour le bureau', () => {
   unmount()
   render(withSession(<PlusPage />, { member: memberOf('parent', { bureau: 'vice_president' }) }))
   expect(screen.getByRole('link', { name: /Trésorerie/ })).toBeInTheDocument()
+})
+
+test('rubrique santé, et la boîte des signalements pour la référente seulement', async () => {
+  const { unmount } = render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
+  for (const l of ['Santé', 'Échauffement', 'Signaler']) expect(screen.getByRole('link', { name: new RegExp(l) })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Signalements reçus/ })).not.toBeInTheDocument()
+  unmount()
+  refId.v = 'm-joueuse'
+  render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
+  expect(await screen.findByRole('link', { name: /Signalements reçus/ })).toBeInTheDocument()
 })
