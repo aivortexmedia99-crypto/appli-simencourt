@@ -32,6 +32,8 @@ import { SponsorsPage } from './features/sponsors/SponsorsPage'
 import { RecrutementPage } from './features/recrutement/RecrutementPage'
 import { ExercicesPage } from './features/seance/ExercicesPage'
 import { AdversairePage } from './features/adversaire/AdversairePage'
+import { DefisPage } from './features/fun/DefisPage'
+import { LivreOrPage } from './features/fun/LivreOrPage'
 
 export { CLUB_NAME }
 
@@ -91,6 +93,8 @@ export function AppRoutes() {
       <Route path="/recrutement" element={<AppPage><RecrutementPage /></AppPage>} />
       <Route path="/exercices" element={<AppPage><ExercicesPage /></AppPage>} />
       <Route path="/adversaire/:nom" element={<AppPage><AdversairePage /></AppPage>} />
+      <Route path="/defis" element={<AppPage><DefisPage /></AppPage>} />
+      <Route path="/livre-or" element={<AppPage><LivreOrPage /></AppPage>} />
       <Route path="/bilan" element={<AppPage><BilanPage /></AppPage>} />
       <Route path="/tresorerie" element={<AppPage><TresoreriePage /></AppPage>} />
       <Route path="/stades" element={<AppPage><StadesPage /></AppPage>} />

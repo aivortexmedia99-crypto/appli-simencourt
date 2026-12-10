@@ -15,6 +15,8 @@ import { AfficheMatchButton } from '../affiches/AfficheButtons'
 import { MeteoBadge } from '../meteo/MeteoBadge'
 import { PointagePanel } from '../pointage/PointagePanel'
 import { SeancePanel } from '../seance/SeancePanel'
+import { PronoPanel } from '../fun/PronoPanel'
+import { VideosPanel } from '../fun/VideosPanel'
 import { Loading, PageHeader, Empty, Initials } from '../../ui/PageHeader'
 
 const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
@@ -93,6 +95,8 @@ export function EvenementPage() {
         <ConvocationPanel event={event} />
       </section>
       {!isMatch && <SeancePanel eventId={event.id} />}
+      {isMatch && <PronoPanel eventId={event.id} opponent={event.opponent} startsAt={event.starts_at} />}
+      {isMatch && new Date(event.starts_at).getTime() < Date.now() && <VideosPanel eventId={event.id} />}
       {new Date(event.starts_at).getTime() - Date.now() < 2 * 3600000 && <PointagePanel eventId={event.id} />}
       <TachesPanel eventId={event.id} />
       {isMatch && !event.is_home && <CovoitPanel eventId={event.id} />}

@@ -4,7 +4,7 @@ import { CalendarDays, MapPin } from 'lucide-react'
 import { formatKickoff } from '../../lib/dates'
 import { Empty, Initials, Loading } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
-import { getPagePublique, logoUrl, postuler, type Direct, type MatchPublic, type PagePublic } from './api'
+import { getPagePublique, laisserMessage, logoUrl, postuler, pronostiquerPublic, type Direct, type MatchPublic, type PagePublic } from './api'
 import { POSTES } from '../fiche/MaFiche'
 import { currentMinute } from '../match/logic'
 
@@ -38,6 +38,8 @@ export function PagePublique() {
           </ul>
         </section>
       )}
+
+      {p.prochain && !p.direct && <PronoSupporter slug={slug} adversaire={p.prochain.opponent ?? 'Adversaire'} classement={p.pronos ?? []} />}
 
       {p.a_venir.length > 1 && <Calendrier matchs={p.a_venir.slice(1)} />}
 
@@ -76,6 +78,22 @@ export function PagePublique() {
           </ul>
         </section>
       )}
+
+      {p.videos && p.videos.length > 0 && (
+        <section>
+          <h3 className="display mb-3 px-1 text-2xl">Temps forts</h3>
+          <ul className="space-y-2">
+            {p.videos.map((v) => (
+              <li key={v.url}><a href={v.url} target="_blank" rel="noopener noreferrer" className="card flex items-center gap-3 !p-4 hover:bg-white/[0.07]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose text-lg">▶</span>
+                <span className="min-w-0"><span className="block truncate font-semibold">{v.titre}</span><span className="block text-xs text-mist">{v.opponent ? `vs ${v.opponent}` : ''}</span></span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <LivreOr slug={slug} messages={p.livre_or ?? []} />
 
       <ViensEssayer slug={slug} />
 
@@ -210,6 +228,83 @@ function ViensEssayer({ slug }: { slug: string }) {
         try { await postuler(slug, f); setEtat('merci') }
         catch (e) { setEtat('saisie'); setErr(MESSAGES_ERREUR[(e as Error).message] ?? "L'envoi a échoué, réessaie.") }
       }}>Envoyer ma demande</button>
+    </section>
+  )
+}
+
+const ERREURS_FUN: Record<string, string> = {
+  deja_pronostique: 'Ce pseudo a déjà pronostiqué ce match.', pseudo_invalide: 'Choisis un pseudo de 2 à 30 caractères.',
+  trop_de_demandes: 'Beaucoup de monde en ce moment : réessaie un peu plus tard.', pas_de_match: 'Pas de match à venir.',
+  message_invalide: 'Écris un pseudo et un message (400 caractères max).',
+}
+
+/** Prono des supporters sur le prochain match, et classement. */
+function PronoSupporter({ slug, adversaire, classement }: { slug: string; adversaire: string; classement: { nom: string; points: number }[] }) {
+  const [pseudo, setPseudo] = useState('')
+  const [n, setN] = useState(0)
+  const [x, setX] = useState(0)
+  const [msg, setMsg] = useState<string | null>(null)
+  const [ok, setOk] = useState(false)
+  const pas = (label: string, v: number, set: (k: number) => void) => (
+    <div className="flex flex-col items-center gap-2">
+      <span className="line-clamp-1 text-sm font-semibold">{label}</span>
+      <div className="flex items-center gap-3">
+        <button aria-label={`${label} -1`} className="h-9 w-9 rounded-full bg-white/10" onClick={() => set(Math.max(0, v - 1))}>−</button>
+        <span className="num w-8 text-center text-4xl font-bold">{v}</span>
+        <button aria-label={`${label} +1`} className="h-9 w-9 rounded-full bg-white/10" onClick={() => set(Math.min(30, v + 1))}>+</button>
+      </div>
+    </div>
+  )
+  return (
+    <section className="card space-y-4">
+      <p className="eyebrow">Jeu des pronos</p>
+      <h3 className="display text-2xl">Ton score pour le prochain match ?</h3>
+      {ok ? <p className="text-sm">{msg}</p> : <>
+        <label className="label">Ton pseudo<input className="input mt-1" maxLength={30} value={pseudo} onChange={(e) => setPseudo(e.target.value)} /></label>
+        <div className="grid grid-cols-2 gap-2">{pas('Simencourt', n, setN)}{pas(adversaire, x, setX)}</div>
+        {msg && <p role="alert" className="text-sm text-rose">{msg}</p>}
+        <button className="btn-primary w-full" onClick={async () => {
+          if (pseudo.trim().length < 2) { setMsg(ERREURS_FUN.pseudo_invalide); return }
+          try { await pronostiquerPublic(slug, pseudo.trim(), n, x); setOk(true); setMsg(`Prono enregistré : ${n} - ${x}. Bonne chance ! 🍀`) }
+          catch (e) { setMsg(ERREURS_FUN[(e as Error).message] ?? "L'envoi a échoué, réessaie.") }
+        }}>Envoyer mon prono</button>
+      </>}
+      {classement.length > 0 && (
+        <ol className="space-y-1 border-t border-line pt-3 text-sm">
+          {classement.map((c, i) => <li key={c.nom} className="flex justify-between gap-2"><span className="flex gap-2"><span className="text-mist">{i + 1}.</span><span>{c.nom}</span></span><b>{c.points} pts</b></li>)}
+        </ol>
+      )}
+    </section>
+  )
+}
+
+/** Livre d'or : messages validés par le coach, et formulaire. */
+function LivreOr({ slug, messages }: { slug: string; messages: { pseudo: string; message: string; created_at: string }[] }) {
+  const [pseudo, setPseudo] = useState('')
+  const [texte, setTexte] = useState('')
+  const [etat, setEtat] = useState<string | null>(null)
+  const [envoye, setEnvoye] = useState(false)
+  return (
+    <section className="space-y-3">
+      <h3 className="display px-1 text-2xl">Livre d’or</h3>
+      {messages.length > 0 && (
+        <ul className="space-y-2">
+          {messages.map((m, i) => (
+            <li key={i} className="card !p-4"><p className="whitespace-pre-wrap break-words text-white/90">{m.message}</p><p className="mt-1 text-xs text-mist">— {m.pseudo}</p></li>
+          ))}
+        </ul>
+      )}
+      <div className="card space-y-3">
+        {envoye ? <p className="text-sm">Merci ! Ton message apparaîtra dès que le club l’aura validé. 💌</p> : <>
+          <label className="label">Ton prénom ou pseudo<input className="input mt-1" maxLength={30} value={pseudo} onChange={(e) => setPseudo(e.target.value)} /></label>
+          <label className="label">Ton message<textarea className="input mt-1 resize-y" rows={3} maxLength={400} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Un mot d’encouragement pour les filles…" /></label>
+          {etat && <p role="alert" className="text-sm text-rose">{etat}</p>}
+          <button className="btn-ghost w-full" onClick={async () => {
+            if (pseudo.trim().length < 2 || texte.trim().length < 2) { setEtat(ERREURS_FUN.message_invalide); return }
+            try { await laisserMessage(slug, pseudo.trim(), texte.trim()); setEnvoye(true) } catch (e) { setEtat(ERREURS_FUN[(e as Error).message] ?? "L'envoi a échoué, réessaie.") }
+          }}>Laisser mon message</button>
+        </>}
+      </div>
     </section>
   )
 }

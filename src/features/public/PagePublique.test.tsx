@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router'
 import { PagePublique } from './PagePublique'
 import * as api from './api'
 
-vi.mock('./api', () => ({ getPagePublique: vi.fn(), postuler: vi.fn(async () => {}), logoUrl: (p: string) => 'https://cdn/' + p }))
+vi.mock('./api', () => ({ getPagePublique: vi.fn(), postuler: vi.fn(async () => {}), pronostiquerPublic: vi.fn(async () => {}), laisserMessage: vi.fn(async () => {}), logoUrl: (p: string) => 'https://cdn/' + p }))
 
 const page = {
   equipe: 'Simencourt Féminin FC', poule: 'FEMININES SENIORS A 8 · Poule C',
@@ -62,4 +62,24 @@ test('calendrier complet par mois, sponsors et formulaire « Viens essayer »', 
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }))
   expect(api.postuler).toHaveBeenCalledWith('simencourt', { prenom: 'Camille', nom: '', contact: '06 12 34 56 78', poste: 'Milieu', message: '', consentement: true })
   expect(await screen.findByText(/Merci Camille/)).toBeInTheDocument()
+})
+
+test('supporters : prono, temps forts et livre d’or', async () => {
+  vi.mocked(api.getPagePublique).mockResolvedValue({ ...page,
+    pronos: [{ nom: 'Papa de Léa', points: 4, exacts: 1 }],
+    videos: [{ titre: 'Le but de Léa', url: 'https://youtu.be/abc', opponent: 'Barlin AS', starts_at: '2026-12-13T09:00:00Z' }],
+    livre_or: [{ pseudo: 'Mamie Jeanne', message: 'On est fiers de vous !', created_at: '2026-12-09T10:00:00Z' }] } as any)
+  show()
+  expect(await screen.findByText('On est fiers de vous !')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Le but de Léa/ })).toHaveAttribute('href', 'https://youtu.be/abc')
+  expect(screen.getByText('Papa de Léa')).toBeInTheDocument()
+  await userEvent.type(screen.getByLabelText('Ton pseudo'), 'Tonton Marc')
+  await userEvent.click(screen.getByRole('button', { name: 'Simencourt +1' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer mon prono' }))
+  expect(api.pronostiquerPublic).toHaveBeenCalledWith('simencourt', 'Tonton Marc', 1, 0)
+  await userEvent.type(screen.getByLabelText('Ton prénom ou pseudo'), 'Mamie')
+  await userEvent.type(screen.getByLabelText('Ton message'), 'Bravo les filles')
+  await userEvent.click(screen.getByRole('button', { name: 'Laisser mon message' }))
+  expect(api.laisserMessage).toHaveBeenCalledWith('simencourt', 'Mamie', 'Bravo les filles')
+  expect(await screen.findByText(/Merci ! Ton message apparaîtra/)).toBeInTheDocument()
 })

@@ -7,6 +7,9 @@ export type PagePublic = {
   classement: { rang: number; name: string; is_us: boolean; pts: number; j: number; diff: number }[]
   direct?: Direct | null
   sponsors?: { nom: string; url: string | null; logo_path: string | null }[]
+  pronos?: { nom: string; points: number; exacts: number }[]
+  videos?: { titre: string; url: string; opponent: string | null; starts_at: string }[]
+  livre_or?: { pseudo: string; message: string; created_at: string }[]
 }
 export type Direct = {
   opponent: string | null; is_home: boolean | null; statut: 'premiere' | 'mi_temps' | 'seconde' | 'termine'
@@ -23,6 +26,15 @@ export type Demande = { prenom: string; nom: string; contact: string; poste: str
 /** « Viens essayer » : demande envoyée au coach (sans compte). */
 export async function postuler(slug: string, d: Demande): Promise<void> {
   const { error } = await supabase.rpc('postuler', { p_slug: slug, p_prenom: d.prenom, p_nom: d.nom, p_contact: d.contact, p_poste: d.poste, p_message: d.message, p_consentement: d.consentement })
+  if (error) throw new Error(error.message)
+}
+
+export async function pronostiquerPublic(slug: string, pseudo: string, nous: number, eux: number): Promise<void> {
+  const { error } = await supabase.rpc('pronostiquer_public', { p_slug: slug, p_pseudo: pseudo, p_nous: nous, p_eux: eux })
+  if (error) throw new Error(error.message)
+}
+export async function laisserMessage(slug: string, pseudo: string, message: string): Promise<void> {
+  const { error } = await supabase.rpc('laisser_message', { p_slug: slug, p_pseudo: pseudo, p_message: message })
   if (error) throw new Error(error.message)
 }
 

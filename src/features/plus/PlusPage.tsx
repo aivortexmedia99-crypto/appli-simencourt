@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BadgeCheck, BarChart3, Dumbbell, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, BookHeart, Dumbbell, Target, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -53,6 +53,7 @@ export function PlusPage() {
       <Group title="Le groupe" items={[
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
         { to: '/stats', Icon: BarChart3, label: 'Stats des joueuses', desc: 'Tableau d’honneur, badges, présence' },
+        { to: '/defis', Icon: Target, label: 'Défis et pronos', desc: 'Objectifs d’équipe et classement des pronostiqueurs' },
         { to: '/bilan', Icon: FileText, label: 'Bilan de saison', desc: 'Résultats, classement, à imprimer en PDF' },
         ...(member.role === 'coach' ? [{ to: '/licences', Icon: BadgeCheck, label: 'Licences', desc: 'Licences et certificats médicaux' }, { to: '/exercices', Icon: Dumbbell, label: 'Exercices', desc: 'Bibliothèque pour préparer les séances' }, { to: '/recrutement', Icon: UserPlus, label: 'Recrutement', desc: 'Demandes « Viens essayer » de la page supporters' }] : []),
       ]} />
@@ -62,6 +63,7 @@ export function PlusPage() {
         { to: '/materiel', Icon: Package, label: 'Matériel', desc: 'Maillots, chasubles, ballons : qui a quoi' },
         { to: '/tenues', Icon: Shirt, label: 'Tenues', desc: 'Commandes groupées de survêts et sweats' },
         { to: '/stades', Icon: MapPinned, label: 'Stades', desc: 'Adresses et itinéraires de la poule' },
+        ...(member.role === 'coach' ? [{ to: '/livre-or', Icon: BookHeart, label: 'Livre d’or', desc: 'Messages des supporters à valider' }] : []),
         ...(member.role === 'coach' ? [{ to: '/sponsors', Icon: Handshake, label: 'Sponsors', desc: 'Partenaires sur la page supporters et les affiches' }] : []),
         ...(voitTresorerie(member) ? [{ to: '/tresorerie', Icon: Landmark, label: 'Trésorerie', desc: 'Recettes, dépenses et solde du club' }] : []),
         ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),
