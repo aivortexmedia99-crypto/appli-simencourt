@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BadgeCheck, BarChart3, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, BarChart3, Dumbbell, Handshake, UserPlus, Camera, FileText, Landmark, MapPinned, Package, Shirt, ChevronRight, Settings, Users, Vote, Wallet, type LucideIcon } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
@@ -54,7 +54,7 @@ export function PlusPage() {
         { to: '/membres', Icon: Users, label: 'Effectif', desc: 'Membres, rôles et invitations' },
         { to: '/stats', Icon: BarChart3, label: 'Stats des joueuses', desc: 'Tableau d’honneur, badges, présence' },
         { to: '/bilan', Icon: FileText, label: 'Bilan de saison', desc: 'Résultats, classement, à imprimer en PDF' },
-        ...(member.role === 'coach' ? [{ to: '/licences', Icon: BadgeCheck, label: 'Licences', desc: 'Licences et certificats médicaux' }, { to: '/recrutement', Icon: UserPlus, label: 'Recrutement', desc: 'Demandes « Viens essayer » de la page supporters' }] : []),
+        ...(member.role === 'coach' ? [{ to: '/licences', Icon: BadgeCheck, label: 'Licences', desc: 'Licences et certificats médicaux' }, { to: '/exercices', Icon: Dumbbell, label: 'Exercices', desc: 'Bibliothèque pour préparer les séances' }, { to: '/recrutement', Icon: UserPlus, label: 'Recrutement', desc: 'Demandes « Viens essayer » de la page supporters' }] : []),
       ]} />
       <Group title="Vie du club" items={[
         { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },

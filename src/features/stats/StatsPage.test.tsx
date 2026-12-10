@@ -4,6 +4,7 @@ import { StatsPage } from './StatsPage'
 import * as api from './api'
 
 vi.mock('./api', () => ({ loadTeamStatsData: vi.fn() }))
+vi.mock('../pointage/api', () => ({ listPresencesEquipe: vi.fn(async () => ({ presences: [], entrainements: new Set() })) }))
 vi.mock('../vote/api', () => ({ resultats: vi.fn(async () => [{ member_id: 'lea', display_name: 'Léa', votes: 3 }]) }))
 
 test('tableau des joueuses trié par buts, avec présence', async () => {

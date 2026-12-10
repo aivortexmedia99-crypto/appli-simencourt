@@ -6,6 +6,8 @@ import { computeStats, type PlayerStats } from '../match/logic'
 import { loadTeamStatsData } from './api'
 import { resultats } from '../vote/api'
 import { badgesFor, podium, type LigneStats } from '../honneur/logic'
+import { listPresencesEquipe } from '../pointage/api'
+import { assiduite, type Assiduite } from '../pointage/logic'
 
 type Row = LigneStats
 const VIDE: PlayerStats = { matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0, rouges: 0 }
@@ -13,10 +15,12 @@ const VIDE: PlayerStats = { matchs: 0, minutes: 0, buts: 0, passes: 0, jaunes: 0
 export function StatsPage() {
   const { member } = useSession()
   const [rows, setRows] = useState<Row[] | null>(null)
+  const [assid, setAssid] = useState<Assiduite[]>([])
 
   useEffect(() => {
     if (!member) return
     loadTeamStatsData(member.team_id).then(async (d) => {
+      listPresencesEquipe(member.team_id).then((x) => setAssid(assiduite(x.presences, x.entrainements, new Map(d.players.map((p) => [p.id, p.display_name]))))).catch(() => {})
       const st = computeStats(d.sheets, d.lineup, d.actions)
       // Joueuse du match : la plus votée de chaque match terminé.
       const mvp = new Map<string, number>()
@@ -76,6 +80,22 @@ export function StatsPage() {
           })}
         </div>
       </section>
+
+      {assid.length > 0 && assid[0].seances > 0 && (
+        <section aria-label="Assiduité" className="space-y-3 pt-4">
+          <h3 className="display px-1 text-2xl">Assiduité aux entraînements</h3>
+          <ul className="list-group">
+            {assid.map((a) => (
+              <li key={a.id} className="flex items-center gap-3 px-4 py-2.5">
+                <span className="w-28 shrink-0 truncate text-sm font-medium">{a.nom}</span>
+                <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-rose" style={{ width: `${a.taux}%` }} /></span>
+                <span className="num w-20 shrink-0 text-right text-sm"><b className="text-base">{a.taux} %</b> <span className="text-mist">{a.presences}/{a.seances}</span></span>
+              </li>
+            ))}
+          </ul>
+          <p className="px-1 text-xs text-mist">D'après le pointage du coach à chaque entraînement.</p>
+        </section>
+      )}
 
       <section className="space-y-3 pt-4">
         <h3 className="display px-1 text-2xl">Badges</h3>

@@ -130,6 +130,49 @@ export async function dessinerAfficheResultat(o: { opponent: string; is_home: bo
   return c
 }
 
+/** Affiche « compo du jour » : terrain avec les titulaires, remplaçantes, adversaire et heure. */
+export async function dessinerAfficheCompo(o: { formation: string; placements: Record<string, string>; names: Map<string, string>; opponent: string | null; is_home: boolean | null; starts_at: string; remplacantes: string[] }, sponsors: string[] = []): Promise<HTMLCanvasElement> {
+  const { c, g, logo } = await prepare()
+  const t = afficheMatchTextes({ opponent: o.opponent, is_home: o.is_home, starts_at: o.starts_at, location: null })
+  logoRond(g, logo, 70, 70, 150)
+  g.textAlign = 'left'
+  g.fillStyle = C.rose; g.font = display(60, 700); g.fillText('COMPO DU JOUR', 250, 130)
+  g.fillStyle = C.creme; fitText(g, `VS ${(o.opponent ?? 'ADVERSAIRE').toUpperCase()}`, W - 320, 84); g.fillText(`VS ${(o.opponent ?? 'ADVERSAIRE').toUpperCase()}`, 250, 215)
+  g.textAlign = 'center'
+  g.fillStyle = C.mist; g.font = display(44, 700); g.fillText(`${t.date} · ${t.heure} · ${t.badge}`, W / 2, 310)
+  // Terrain vertical
+  const fx = 90, fy = 360, fw = W - 180, fh = 1080
+  const herbe = g.createLinearGradient(0, fy, 0, fy + fh); herbe.addColorStop(0, '#1f5e3c'); herbe.addColorStop(1, '#174a2f')
+  g.fillStyle = herbe; g.beginPath(); g.roundRect(fx, fy, fw, fh, 36); g.fill()
+  g.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < 8; i += 2) g.fillRect(fx, fy + (i * fh) / 8, fw, fh / 8)
+  g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 4
+  g.beginPath(); g.roundRect(fx + 20, fy + 20, fw - 40, fh - 40, 20); g.stroke()
+  g.beginPath(); g.moveTo(fx + 20, fy + fh / 2); g.lineTo(fx + fw - 20, fy + fh / 2); g.stroke()
+  g.beginPath(); g.arc(W / 2, fy + fh / 2, 90, 0, Math.PI * 2); g.stroke()
+  g.strokeRect(W / 2 - 180, fy + fh - 20 - 150, 360, 150); g.strokeRect(W / 2 - 180, fy + 20, 360, 150)
+  const { slotsFor } = await import('../features/compo/formations')
+  for (const s of slotsFor(o.formation)) {
+    const x = fx + (s.x / 100) * fw, y = fy + 40 + (s.y / 100) * (fh - 80)
+    cercle(g, x, y, 46, C.rose); cercle(g, x, y, 40, C.ink)
+    g.fillStyle = C.creme; g.font = display(30, 700); g.fillText(s.label, x, y + 11)
+    const nom = (o.names.get(o.placements[s.id] ?? '') ?? '—').split(/\s+/)[0]
+    g.font = '700 34px "Inter Variable", sans-serif'
+    const w = g.measureText(nom).width + 28
+    g.fillStyle = 'rgba(14,23,41,0.85)'; g.beginPath(); g.roundRect(x - w / 2, y + 54, w, 50, 25); g.fill()
+    g.fillStyle = C.creme; g.fillText(nom, x, y + 90)
+  }
+  const bas = await bandeauSponsors(g, sponsors)
+  if (o.remplacantes.length) {
+    g.fillStyle = C.rose; g.font = display(44, 700); g.fillText('REMPLAÇANTES', W / 2, 1515)
+    const txt = o.remplacantes.map((r) => r.split(/\s+/)[0]).join(' · ')
+    let s = 40; do { g.font = `600 ${s}px "Inter Variable", sans-serif`; s -= 2 } while (g.measureText(txt).width > W - 140 && s > 24)
+    g.fillStyle = C.creme; g.fillText(txt, W / 2, 1572)
+  }
+  g.fillStyle = C.creme; g.font = display(56, 700); g.fillText('ALLEZ SIMENCOURT !', W / 2, bas ? 1675 : 1740)
+  g.fillStyle = C.mist; g.font = '600 32px "Inter Variable", sans-serif'; g.fillText('@simencourt_feminin', W / 2, bas ? 1735 : 1840)
+  return c
+}
+
 /** Bandeau des logos sponsors en bas de l'affiche. Renvoie la hauteur prise. */
 async function bandeauSponsors(g: CanvasRenderingContext2D, urls: string[]): Promise<number> {
   const imgs = (await Promise.all(urls.slice(0, 5).map((u) => new Promise<HTMLImageElement | null>((r) => {

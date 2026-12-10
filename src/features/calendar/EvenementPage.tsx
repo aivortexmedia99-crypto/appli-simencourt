@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { CalendarDays, ClipboardList, Clock, MapPin, Navigation, Pencil, Radio } from 'lucide-react'
+import { CalendarDays, ClipboardList, Clock, MapPin, Navigation, NotebookText, Pencil, Radio } from 'lucide-react'
 import { findStade, mapsLink, stadeLieu } from '../../lib/stades'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
@@ -13,6 +13,8 @@ import { TachesPanel } from '../taches/TachesPanel'
 import { CovoitPanel } from '../covoit/CovoitPanel'
 import { AfficheMatchButton } from '../affiches/AfficheButtons'
 import { MeteoBadge } from '../meteo/MeteoBadge'
+import { PointagePanel } from '../pointage/PointagePanel'
+import { SeancePanel } from '../seance/SeancePanel'
 import { Loading, PageHeader, Empty, Initials } from '../../ui/PageHeader'
 
 const COMPET: Record<string, string> = { championnat: 'Championnat', coupe: 'Coupe', amical: 'Amical' }
@@ -80,6 +82,9 @@ export function EvenementPage() {
             <Radio size={24} /><span className="display text-xl">Feuille de match</span>
           </Link>
           <div className="col-span-2"><AfficheMatchButton event={event} /></div>
+          {member?.role === 'coach' && event.opponent && (
+            <Link to={`/adversaire/${encodeURIComponent(event.opponent)}`} className="btn-ghost col-span-2"><NotebookText size={18} />Fiche adversaire</Link>
+          )}
         </div>
       )}
 
@@ -87,6 +92,8 @@ export function EvenementPage() {
         <h3 className="display mb-4 px-1 text-2xl">Présences</h3>
         <ConvocationPanel event={event} />
       </section>
+      {!isMatch && <SeancePanel eventId={event.id} />}
+      {new Date(event.starts_at).getTime() - Date.now() < 2 * 3600000 && <PointagePanel eventId={event.id} />}
       <TachesPanel eventId={event.id} />
       {isMatch && !event.is_home && <CovoitPanel eventId={event.id} />}
     </div>

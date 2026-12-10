@@ -5,7 +5,8 @@ import { CompoPage } from './CompoPage'
 import * as api from './api'
 
 vi.mock('./api', () => ({ getCompo: vi.fn(), saveCompo: vi.fn(), listJoueuses: vi.fn(), getEventLite: vi.fn() }))
-vi.mock('./shareImage', () => ({ shareCompoImage: vi.fn() }))
+vi.mock('./shareImage', () => ({ shareCompoImage: vi.fn(async () => {}) }))
+import * as share from './shareImage'
 
 beforeEach(() => {
   vi.mocked(api.getEventLite).mockResolvedValue({ id: 'e1', team_id: 'team-1', opponent: 'Barlin', is_home: true, format: 'a8', starts_at: '2027-01-17T09:00:00Z' })
@@ -36,5 +37,6 @@ test('une joueuse voit la compo sans pouvoir la modifier', async () => {
   render(page('joueuse'))
   expect(await screen.findByText('Léa M.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Enregistrer la compo' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Partager en image' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Affiche de la compo' }))
+  expect(share.shareCompoImage).toHaveBeenCalledWith(expect.objectContaining({ formation: '1-3-3-1', placements: { 'L0-0': 'lea' }, opponent: 'Barlin', is_home: true, starts_at: '2027-01-17T09:00:00Z', remplacantes: [] }))
 })

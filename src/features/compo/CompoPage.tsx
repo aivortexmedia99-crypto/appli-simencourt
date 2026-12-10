@@ -1,3 +1,4 @@
+import { ImageDown } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { PageHeader } from '../../ui/PageHeader'
@@ -112,7 +113,10 @@ export function CompoPage() {
           }}>Enregistrer la compo</button>
         )}
         <button className="btn-ghost w-full"
-          onClick={() => shareCompoImage({ formation, placements, names, title }).catch(() => {})}>Partager en image</button>
+          onClick={() => shareCompoImage({
+            formation, placements, names, title, opponent: ev.opponent, is_home: ev.is_home, starts_at: ev.starts_at, teamId: ev.team_id,
+            remplacantes: joueuses.filter((j) => !placed.has(j.id) && j.presente).map((j) => j.display_name),
+          }).catch(() => {})}><ImageDown size={18} />Affiche de la compo</button>
       </div>
     </section>
   )
