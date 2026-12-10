@@ -5,7 +5,7 @@ import { useSession } from '../auth/AuthProvider'
 import { signOut } from '../auth/login'
 import { currentPushSupport, isSubscribed, enablePush, disablePush } from '../../lib/push'
 import { CHANNELS, canRead } from '../messages/channels'
-import { getPrefs, savePrefs, type Prefs } from './api'
+import { getPrefs, savePrefs, type Prefs, KINDS } from './api'
 import { MaFiche } from '../fiche/MaFiche'
 import { MaLicence } from '../licences/MaLicence'
 import { AbsencesPanel } from '../absences/AbsencesPanel'
@@ -63,7 +63,14 @@ export function ReglagesPage() {
             <input type="checkbox" aria-label="Buts en direct" className="switch" checked={prefs.notif_buts}
               onChange={(e) => update({ ...prefs, notif_buts: e.target.checked })} />
           </label>
-          <p className="text-xs text-mist">Les convocations, changements d'horaire et rappels arrivent toujours.</p>
+          {KINDS.map(([k, l]) => (
+            <label key={k} className="flex items-center justify-between py-1">
+              <span>{l}</span>
+              <input type="checkbox" aria-label={l} className="switch" checked={!prefs.muted_kinds.includes(k)}
+                onChange={(e) => update({ ...prefs, muted_kinds: e.target.checked ? prefs.muted_kinds.filter((x) => x !== k) : [...prefs.muted_kinds, k] })} />
+            </label>
+          ))}
+          <p className="text-xs text-mist">Les convocations, changements d'horaire, relances et rappels de certificat arrivent toujours.</p>
         </div>
       )}
       <AbsencesPanel />

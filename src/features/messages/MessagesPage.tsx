@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BellRing, ChevronRight, Megaphone, ShieldCheck, Shirt, Users } from 'lucide-react'
+import { ChevronRight, Megaphone, ShieldCheck, Shirt, Users } from 'lucide-react'
 import { PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { CHANNELS, canRead, type Channel } from './channels'

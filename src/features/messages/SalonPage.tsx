@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { SendHorizontal, SmilePlus } from 'lucide-react'
+import { Clock, SendHorizontal, SmilePlus, X } from 'lucide-react'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 import { useSession } from '../auth/AuthProvider'
 import { CHANNELS, EMOJIS, canRead, canWrite, type Channel } from './channels'
 import * as api from './api'
+import { annulerProgramme, listProgrammes, programmer, type Programme } from './programmes'
 
 const heure = (iso: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 
@@ -16,12 +17,16 @@ export function SalonPage() {
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [picker, setPicker] = useState<string | null>(null)
+  const [plus, setPlus] = useState(false)
+  const [quand, setQuand] = useState('')
+  const [progs, setProgs] = useState<Programme[]>([])
   const end = useRef<HTMLDivElement>(null)
   const ch = CHANNELS.find((c) => c.id === channel)
 
   const reload = useCallback(() => {
     if (!member || !ch) return
     api.listMessages(member.team_id, ch.id).then((m) => { setMsgs(m); api.markRead(member.team_id, ch.id) })
+    listProgrammes(member.team_id, ch.id).then(setProgs).catch(() => {})
   }, [member, ch])
 
   useEffect(() => {
@@ -76,6 +81,38 @@ export function SalonPage() {
           })}
         <div ref={end} />
       </div>
+      {progs.length > 0 && (
+        <div className="mt-4 space-y-2">
+          <p className="eyebrow px-1">Programmés</p>
+          {progs.map((p) => (
+            <div key={p.id} className="flex items-start gap-3 rounded-2xl bg-white/[0.05] px-4 py-3 ring-1 ring-inset ring-dashed ring-line">
+              <Clock size={16} className="mt-0.5 shrink-0 text-rose" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-mist">{heure(p.envoyer_a)}</span>
+                <span className="block whitespace-pre-wrap break-words text-sm">{p.body}</span>
+              </span>
+              <button aria-label="Annuler l’envoi programmé" className="shrink-0 rounded-full p-1 text-mist hover:bg-white/10 hover:text-white"
+                onClick={async () => { await annulerProgramme(p.id); reload() }}><X size={16} /></button>
+            </div>
+          ))}
+        </div>
+      )}
+      {canWrite(member.role, ch.id) && plus && (
+        <div className="mt-4 flex flex-wrap items-end gap-2 rounded-2xl bg-navy/90 p-3 ring-1 ring-inset ring-line">
+          <label className="label min-w-0 flex-1">Envoyer le
+            <input type="datetime-local" className="input mt-1" value={quand} onChange={(e) => setQuand(e.target.value)} />
+          </label>
+          <button type="button" className="btn-primary btn-sm" onClick={async () => {
+            const body = text.trim()
+            const d = new Date(quand)
+            if (!body) { setError('Écris le message à programmer.'); return }
+            if (!quand || Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) { setError('Choisis une date et une heure à venir.'); return }
+            setError(null)
+            try { await programmer(member.team_id, ch.id, body, d.toISOString()); setText(''); setQuand(''); setPlus(false); reload() }
+            catch { setError("La programmation n'a pas marché, réessaie.") }
+          }}>Programmer</button>
+        </div>
+      )}
       {canWrite(member.role, ch.id) ? (
         <form className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] mt-4 flex items-end gap-2 rounded-[1.75rem] bg-navy/90 p-2 ring-1 ring-inset ring-line backdrop-blur-xl" onSubmit={async (e) => {
           e.preventDefault()
@@ -87,6 +124,8 @@ export function SalonPage() {
           <label className="sr-only" htmlFor="msg">Ton message</label>
           <textarea id="msg" rows={1} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)}
             className="flex-1 resize-none rounded-[1.4rem] bg-transparent px-3 py-2.5 text-white outline-none placeholder:text-mist/70" placeholder="Écris un message…" />
+          <button type="button" aria-label="Programmer l’envoi" aria-pressed={plus} onClick={() => setPlus(!plus)}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${plus ? 'bg-white/15 text-white' : 'text-mist hover:bg-white/10 hover:text-white'}`}><Clock size={19} /></button>
           <button aria-label="Envoyer" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose transition-all duration-200 hover:bg-rose-strong active:scale-95"><SendHorizontal size={19} /></button>
         </form>
       ) : <p className="mt-6 text-center text-sm text-mist">Seuls les coachs et dirigeants publient ici.</p>}

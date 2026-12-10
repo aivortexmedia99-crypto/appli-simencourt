@@ -6,7 +6,7 @@ import { listAbsencesEquipe, type Absence } from '../absences/api'
 import { absenceLabel } from '../absences/format'
 import { Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { can, ROLE_LABELS, type Role } from '../../lib/roles'
-import { listMembers, setRole, setBureau, removeMember, type Membre } from './api'
+import { listMembers, setRole, setBureau, removeMember, listLiens, lier, delier, type Lien, type Membre } from './api'
 import { BUREAUX, BUREAU_LABELS, type Bureau } from '../../lib/bureau'
 import { listFiches, listUrgences, type FichePublique } from '../fiche/api'
 
@@ -24,12 +24,14 @@ export function MembresPage() {
   const [fiches, setFiches] = useState<Map<string, FichePublique>>(new Map())
   const [urgences, setUrgences] = useState<Map<string, string>>(new Map())
   const [absences, setAbsences] = useState<Absence[]>([])
+  const [liens, setLiens] = useState<Lien[]>([])
   const isCoach = !!member && can(member.role, 'inviter')
 
   useEffect(() => {
     if (!member) return
     listMembers(member.team_id).then(setList)
     listFiches().then(setFiches).catch(() => {})
+    listLiens().then(setLiens).catch(() => {})
     if (member.role === 'coach') {
       listUrgences().then(setUrgences).catch(() => {})
       listAbsencesEquipe(member.team_id).then(setAbsences).catch(() => {})
@@ -92,6 +94,31 @@ export function MembresPage() {
                       <span className="block truncate font-medium">{m.display_name}</span>
                       {f?.poste && <span className="block truncate text-xs text-mist">{f.poste}</span>}
                       {urgences.get(m.id) && <span className="block truncate text-xs text-mist">🚑 {urgences.get(m.id)}</span>}
+                      {m.role === 'parent' && (() => {
+                        const filles = liens.filter((l) => l.parent_id === m.id).map((l) => list.find((x) => x.id === l.joueuse_id)).filter((x): x is Membre => !!x)
+                        const libres = list.filter((x) => x.role === 'joueuse' && !filles.some((f) => f.id === x.id))
+                        return (
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {filles.map((f) => (
+                              <span key={f.id} className="inline-flex items-center gap-1 rounded-full bg-white/10 py-0.5 pl-2 pr-1 text-[11px] font-semibold">
+                                Parent de {f.display_name}
+                                {isCoach && <button aria-label={`Retirer le lien ${m.display_name} – ${f.display_name}`} className="rounded-full p-0.5 text-mist hover:text-white"
+                                  onClick={async () => { await delier(m.id, f.id); setLiens((x) => x.filter((l) => !(l.parent_id === m.id && l.joueuse_id === f.id))) }}><X size={12} /></button>}
+                              </span>
+                            ))}
+                            {isCoach && libres.length > 0 && (
+                              <select aria-label={`Rattacher ${m.display_name} à une joueuse`} value="" className={SELECT}
+                                onChange={async (e) => {
+                                  const j = e.target.value; if (!j) return
+                                  try { await lier(m.id, j); setLiens((x) => [...x, { parent_id: m.id, joueuse_id: j }]) } catch { setError("Le rattachement n'est pas passé, réessaie.") }
+                                }}>
+                                <option value="">+ Parent de…</option>
+                                {libres.map((j) => <option key={j.id} value={j.id}>{j.display_name}</option>)}
+                              </select>
+                            )}
+                          </span>
+                        )
+                      })()}
                       {absences.filter((a) => a.member_id === m.id).map((a) => (
                         <span key={a.id} className="mt-1 mr-1 inline-block rounded-full bg-draw/15 px-2 py-0.5 text-[11px] font-semibold text-draw ring-1 ring-inset ring-draw/30">{absenceLabel(a)}</span>
                       ))}

@@ -21,6 +21,20 @@ export async function setBureau(memberId: string, bureau: Bureau | null): Promis
   if (error) throw new Error(error.message.includes('members_bureau_unique') ? 'bureau_pris' : error.message)
 }
 
+export type Lien = { parent_id: string; joueuse_id: string }
+export async function listLiens(): Promise<Lien[]> {
+  const { data } = await supabase.from('parent_links').select('parent_id, joueuse_id')
+  return (data as Lien[]) ?? []
+}
+export async function lier(parentId: string, joueuseId: string): Promise<void> {
+  const { error } = await supabase.from('parent_links').insert({ parent_id: parentId, joueuse_id: joueuseId })
+  if (error && !/duplicate key/.test(error.message)) throw new Error(error.message)
+}
+export async function delier(parentId: string, joueuseId: string): Promise<void> {
+  const { error } = await supabase.from('parent_links').delete().eq('parent_id', parentId).eq('joueuse_id', joueuseId)
+  if (error) throw new Error(error.message)
+}
+
 export async function removeMember(memberId: string): Promise<void> {
   const { error } = await supabase.from('members').delete().eq('id', memberId)
   if (error) throw new Error(error.message)

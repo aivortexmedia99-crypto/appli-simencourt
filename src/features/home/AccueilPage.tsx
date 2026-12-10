@@ -13,6 +13,7 @@ import { Initials } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
 import { AnniversairesCard } from '../honneur/AnniversairesCard'
 import { MeteoBadge } from '../meteo/MeteoBadge'
+import { EnfantsCard } from '../parents/EnfantsCard'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 
@@ -128,6 +129,12 @@ export function AccueilPage() {
         </Link>
       )}
 
+      <EnfantsCard />
+      <AnniversairesCard />
+      <section>
+        <h3 className="eyebrow mb-2 px-1">Suivre le club</h3>
+        <Reseaux />
+      </section>
     </div>
   )
 }

@@ -53,3 +53,5 @@ select cron.schedule('nettoyage-outbox', '17 3 * * *', $$delete from notif_outbo
 -- Lot 3 : anniversaires chaque matin (9 h à Paris l'hiver).
 select cron.schedule('anniversaires', '0 8 * * *', 'select private.notifier_anniversaires()');
 select cron.schedule('certificats', '5 8 * * *', 'select private.rappeler_certificats()');
+select cron.schedule('rappel-veille', '4 * * * *', 'select private.rappel_veille()');
+select cron.schedule('messages-programmes', '* * * * *', 'select private.envoyer_programmes()');
