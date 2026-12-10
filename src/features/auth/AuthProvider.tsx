@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import type { Role } from '../../lib/roles'
+import type { Bureau } from '../../lib/bureau'
 
-export type Member = { id: string; team_id: string; user_id: string; role: Role; display_name: string }
+export type Member = { id: string; team_id: string; user_id: string; role: Role; display_name: string; bureau?: Bureau | null }
 export type SessionState = { session: Session | null; member: Member | null; loading: boolean; refresh: () => Promise<void> }
 
 export const AuthContext = createContext<SessionState>({ session: null, member: null, loading: true, refresh: async () => {} })
@@ -19,7 +20,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadMember = useCallback(async (s: Session | null) => {
     if (!s) { setMember(null); return }
-    const { data } = await supabase.from('members_public').select('id, team_id, user_id, role, display_name')
+    const { data } = await supabase.from('members_public').select('id, team_id, user_id, role, display_name, bureau')
       .eq('user_id', s.user.id).limit(1).maybeSingle()
     setMember((data as Member) ?? null)
   }, [])

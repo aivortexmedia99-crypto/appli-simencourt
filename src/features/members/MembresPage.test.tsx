@@ -10,12 +10,13 @@ vi.mock('../fiche/api', () => ({
   listFiches: vi.fn(async () => new Map([['j1', { member_id: 'j1', poste: 'Gardienne', numero: 1 }]])),
   listUrgences: vi.fn(async () => new Map([['j1', 'Maman · 0600000000']])),
 }))
-vi.mock('./api', () => ({ listMembers: vi.fn(), setRole: vi.fn(), removeMember: vi.fn() }))
+vi.mock('./api', () => ({ listMembers: vi.fn(), setRole: vi.fn(), setBureau: vi.fn(), removeMember: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(api.listMembers).mockResolvedValue([
     { id: 'm-coach', role: 'coach', display_name: 'Le Coach' },
-    { id: 'j1', role: 'joueuse', display_name: 'Léa M.' },
+    { id: 'j1', role: 'joueuse', display_name: 'Léa M.', bureau: null },
+    { id: 'p1', role: 'parent', display_name: 'Marie P.', bureau: 'president' },
   ] as any)
 })
 
@@ -60,4 +61,16 @@ test('fiche : numéro et poste pour tous, contact d\'urgence pour le coach', asy
 test('le coach voit les absences longues des joueuses', async () => {
   render(withSession(<MembresPage />, { member: memberOf('coach') }))
   expect(await screen.findByText('Blessure · du 01/12 au 20/12')).toBeInTheDocument()
+})
+
+test('le coach nomme la trésorière du club', async () => {
+  render(withSession(<MembresPage />, { member: memberOf('coach') }))
+  await userEvent.selectOptions(await screen.findByLabelText('Fonction au club de Léa M.'), 'tresoriere')
+  expect(api.setBureau).toHaveBeenCalledWith('j1', 'tresoriere')
+})
+
+test('les autres voient la fonction au club', async () => {
+  render(withSession(<MembresPage />, { member: memberOf('joueuse') }))
+  expect(await screen.findByText('Président')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Fonction au club de Léa M.')).not.toBeInTheDocument()
 })

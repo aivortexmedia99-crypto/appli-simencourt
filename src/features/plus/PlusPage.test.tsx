@@ -6,3 +6,11 @@ test('liens vers toutes les rubriques', () => {
   render(withSession(<PlusPage />, { member: memberOf('joueuse') }))
   for (const l of ['Stats', 'Membres', 'Cotisation', 'Sondages', 'Photos', 'Réglages']) expect(screen.getByRole('link', { name: new RegExp(l, 'i') })).toBeInTheDocument()
 })
+
+test('la trésorerie n’apparaît que pour le bureau', () => {
+  const { unmount } = render(withSession(<PlusPage />, { member: memberOf('coach') }))
+  expect(screen.queryByRole('link', { name: /Trésorerie/ })).not.toBeInTheDocument()
+  unmount()
+  render(withSession(<PlusPage />, { member: memberOf('parent', { bureau: 'vice_president' }) }))
+  expect(screen.getByRole('link', { name: /Trésorerie/ })).toBeInTheDocument()
+})

@@ -24,6 +24,7 @@ insert into members(id,team_id,user_id,role,display_name) values
  ('50000000-0000-0000-0000-0000000000aa','10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-0000000000aa','joueuse','Léa'),
  ('50000000-0000-0000-0000-0000000000ea','10000000-0000-0000-0000-0000000000ab','00000000-0000-0000-0000-0000000000ea','coach','Autre coach');
 
+update members set bureau = 'tresoriere' where id = '50000000-0000-0000-0000-0000000000ca';
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000ca');
 insert into finances(team_id,jour,libelle,categorie,sens,montant_cents) values
  ('10000000-0000-0000-0000-00000000000a','2026-12-01','Buvette match','buvette','recette',12000),

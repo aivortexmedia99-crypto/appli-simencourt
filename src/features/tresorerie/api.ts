@@ -9,8 +9,9 @@ export async function listFinances(teamId: string): Promise<Ligne[]> {
 }
 /** Total des cotisations encaissées (paiements enregistrés). */
 export async function totalCotisations(teamId: string): Promise<number> {
-  const { data } = await supabase.from('payments').select('montant_cents').eq('team_id', teamId)
-  return ((data ?? []) as { montant_cents: number }[]).reduce((n, p) => n + p.montant_cents, 0)
+  const { data, error } = await supabase.rpc('total_cotisations', { p_team: teamId })
+  if (error) throw new Error(error.message)
+  return Number(data ?? 0)
 }
 export async function addFinance(l: Omit<Ligne, 'id'> & { team_id: string }): Promise<void> { ok(await supabase.from('finances').insert(l)) }
 export async function deleteFinance(id: string): Promise<void> { ok(await supabase.from('finances').delete().eq('id', id)) }

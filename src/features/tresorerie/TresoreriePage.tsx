@@ -4,6 +4,7 @@ import { useSession } from '../auth/AuthProvider'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
 import { euros } from '../cotisations/CotisationsPage'
 import * as api from './api'
+import { voitTresorerie } from '../../lib/bureau'
 import { CATEGORIES, catLabel, toCsv, totaux, type Ligne } from './logic'
 
 /** Trésorerie du club : recettes et dépenses, cotisations comprises (coach / dirigeants). */
@@ -17,16 +18,16 @@ export function TresoreriePage() {
   const [categorie, setCategorie] = useState('buvette')
   const [jour, setJour] = useState(new Date().toISOString().slice(0, 10))
   const [err, setErr] = useState<string | null>(null)
-  const isCoach = member?.role === 'coach'
+  const autorise = voitTresorerie(member)
   const load = useCallback(() => {
-    if (!member || !isCoach) return
+    if (!member || !autorise) return
     api.listFinances(member.team_id).then(setLignes)
     api.totalCotisations(member.team_id).then(setCotis).catch(() => {})
-  }, [member, isCoach])
+  }, [member, autorise])
   useEffect(load, [load])
 
   if (!member) return null
-  if (!isCoach) return <><PageHeader title="Trésorerie" back="/equipe" /><Empty>Réservé aux coachs et dirigeants.</Empty></>
+  if (!autorise) return <><PageHeader title="Trésorerie" back="/equipe" /><Empty>Réservé au président, au vice-président et à la trésorière.</Empty></>
   if (!lignes) return <Loading />
   const t = totaux(lignes, cotis)
 

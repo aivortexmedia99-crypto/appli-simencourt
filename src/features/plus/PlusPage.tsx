@@ -5,6 +5,7 @@ import { ROLE_LABELS } from '../../lib/roles'
 import { Initials, PageHeader } from '../../ui/PageHeader'
 import { Reseaux } from '../club/Reseaux'
 import { PageSupportersPanel } from '../public/PageSupportersPanel'
+import { voitTresorerie } from '../../lib/bureau'
 
 type Item = { to: string; Icon: LucideIcon; label: string; desc: string }
 
@@ -58,7 +59,7 @@ export function PlusPage() {
         { to: '/sondages', Icon: Vote, label: 'Sondages', desc: 'Donner son avis en un clic' },
         { to: '/photos', Icon: Camera, label: 'Photos', desc: 'Les albums des matchs' },
         { to: '/stades', Icon: MapPinned, label: 'Stades', desc: 'Adresses et itinéraires de la poule' },
-        ...(member.role === 'coach' ? [{ to: '/tresorerie', Icon: Landmark, label: 'Trésorerie', desc: 'Recettes, dépenses et solde du club' }] : []),
+        ...(voitTresorerie(member) ? [{ to: '/tresorerie', Icon: Landmark, label: 'Trésorerie', desc: 'Recettes, dépenses et solde du club' }] : []),
         ...(cotis ? [{ to: '/cotisations', Icon: Wallet, label: member.role === 'coach' ? 'Cotisations' : 'Ma cotisation', desc: 'Paiement HelloAsso et suivi' }] : []),
       ]} />
       <PageSupportersPanel />

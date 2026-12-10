@@ -5,7 +5,7 @@ pages = sys.argv[2:] or ['/', '/calendrier', '/evenement/fc6a5369-681f-4fdc-8a66
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-        ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, locale='fr-FR', timezone_id='Europe/Paris')
+        ctx = await b.new_context(viewport={'width': 412, 'height': 900}, device_scale_factor=2, locale='fr-FR', timezone_id='Europe/Paris')
         pg = await ctx.new_page()
         errs = []
         cur = ['']

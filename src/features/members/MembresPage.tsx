@@ -6,11 +6,16 @@ import { listAbsencesEquipe, type Absence } from '../absences/api'
 import { absenceLabel } from '../absences/format'
 import { Initials, Loading, PageHeader } from '../../ui/PageHeader'
 import { can, ROLE_LABELS, type Role } from '../../lib/roles'
-import { listMembers, setRole, removeMember, type Membre } from './api'
+import { listMembers, setRole, setBureau, removeMember, type Membre } from './api'
+import { BUREAUX, BUREAU_LABELS, type Bureau } from '../../lib/bureau'
 import { listFiches, listUrgences, type FichePublique } from '../fiche/api'
 
 const ROLES: Role[] = ['coach', 'arbitre', 'joueuse', 'parent']
-const MESSAGES: Record<string, string> = { dernier_coach: "Il faut au moins un coach ou dirigeant dans l'équipe." }
+const SELECT = 'max-w-full rounded-lg bg-white/[0.07] py-1 pl-2 pr-1 text-xs font-semibold text-white/90 ring-1 ring-inset ring-line outline-none focus:ring-rose'
+const MESSAGES: Record<string, string> = {
+  dernier_coach: "Il faut au moins un coach ou dirigeant dans l'équipe.",
+  bureau_pris: 'Cette fonction est déjà attribuée : retire-la d’abord à l’autre personne.',
+}
 
 export function MembresPage() {
   const { member, refresh } = useSession()
@@ -40,6 +45,18 @@ export function MembresPage() {
       if (m.id === member!.id) await refresh()
     } catch (e) {
       setList((l) => l!.map((x) => (x.id === m.id ? { ...x, role: m.role } : x)))
+      setError(MESSAGES[(e as Error).message] ?? "Le changement n'est pas passé, réessaie.")
+    }
+  }
+
+  async function changeBureau(m: Membre, bureau: Bureau | null) {
+    setError(null)
+    setList((l) => l!.map((x) => (x.id === m.id ? { ...x, bureau } : x)))
+    try {
+      await setBureau(m.id, bureau)
+      if (m.id === member!.id) await refresh()
+    } catch (e) {
+      setList((l) => l!.map((x) => (x.id === m.id ? { ...x, bureau: m.bureau } : x)))
       setError(MESSAGES[(e as Error).message] ?? "Le changement n'est pas passé, réessaie.")
     }
   }
@@ -78,12 +95,19 @@ export function MembresPage() {
                       {absences.filter((a) => a.member_id === m.id).map((a) => (
                         <span key={a.id} className="mt-1 mr-1 inline-block rounded-full bg-draw/15 px-2 py-0.5 text-[11px] font-semibold text-draw ring-1 ring-inset ring-draw/30">{absenceLabel(a)}</span>
                       ))}
+                      {!isCoach && m.bureau && <span className="mt-1 inline-block rounded-full bg-rose/15 px-2 py-0.5 text-[11px] font-semibold text-rose ring-1 ring-inset ring-rose/30">{BUREAU_LABELS[m.bureau]}</span>}
                       {isCoach && (
-                        <select aria-label={`Rôle de ${m.display_name}`} value={m.role}
-                          onChange={(e) => changeRole(m, e.target.value as Role)}
-                          className="mt-1.5 rounded-lg bg-white/[0.07] py-1 pl-2 pr-1 text-xs font-semibold text-white/90 ring-1 ring-inset ring-line outline-none focus:ring-rose">
-                          {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-                        </select>
+                        <span className="mt-1.5 flex flex-wrap gap-1.5">
+                          <select aria-label={`Rôle de ${m.display_name}`} value={m.role}
+                            onChange={(e) => changeRole(m, e.target.value as Role)} className={SELECT}>
+                            {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                          </select>
+                          <select aria-label={`Fonction au club de ${m.display_name}`} value={m.bureau ?? ''}
+                            onChange={(e) => changeBureau(m, (e.target.value || null) as Bureau | null)} className={SELECT}>
+                            <option value="">Pas au bureau</option>
+                            {BUREAUX.map((b) => <option key={b} value={b}>{BUREAU_LABELS[b]}</option>)}
+                          </select>
+                        </span>
                       )}
                     </span>
                     {!isCoach && <span className="chip shrink-0">{ROLE_LABELS[m.role]}</span>}

@@ -9,8 +9,8 @@ vi.mock('./api', () => ({
   totalCotisations: vi.fn(async () => 27000), addFinance: vi.fn(), deleteFinance: vi.fn(),
 }))
 
-test('le coach voit le solde (cotisations comprises) et ajoute une dépense', async () => {
-  render(withSession(<TresoreriePage />, { member: memberOf('coach') }))
+test('la trésorière (même joueuse) voit le solde et ajoute une dépense', async () => {
+  render(withSession(<TresoreriePage />, { member: memberOf('joueuse', { bureau: 'tresoriere' }) }))
   expect(await screen.findAllByText('390,00 €')).toHaveLength(2)   // solde et recettes (pas encore de dépense)
   await userEvent.click(screen.getByRole('button', { name: 'Dépense' }))
   await userEvent.type(screen.getByLabelText('Libellé'), 'Ballons')
@@ -20,8 +20,8 @@ test('le coach voit le solde (cotisations comprises) et ajoute une dépense', as
   expect(api.addFinance).toHaveBeenCalledWith(expect.objectContaining({ team_id: 'team-1', libelle: 'Ballons', sens: 'depense', montant_cents: 4550, categorie: 'equipement' }))
 })
 
-test('réservé au coach', async () => {
-  render(withSession(<TresoreriePage />, { member: memberOf('joueuse') }))
-  expect(await screen.findByText('Réservé aux coachs et dirigeants.')).toBeInTheDocument()
+test.each(['coach', 'joueuse'] as const)('réservé au bureau : refusé pour %s hors bureau', async (role) => {
+  render(withSession(<TresoreriePage />, { member: memberOf(role) }))
+  expect(await screen.findByText('Réservé au président, au vice-président et à la trésorière.')).toBeInTheDocument()
   expect(api.listFinances).not.toHaveBeenCalledWith('team-1', expect.anything())
 })

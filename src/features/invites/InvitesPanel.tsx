@@ -1,4 +1,4 @@
-import { Copy, QrCode as QrIcon, Share2 } from 'lucide-react'
+import { Check, Copy, QrCode as QrIcon, Share2 } from 'lucide-react'
 import { QrCode } from '../../ui/QrCode'
 import { useEffect, useState } from 'react'
 import { useSession } from '../auth/AuthProvider'
@@ -21,6 +21,7 @@ export function whatsappHref(role: Role, url: string): string {
 export function InvitesPanel() {
   const { member } = useSession()
   const [qr, setQr] = useState<Role | null>(null)
+  const [copie, setCopie] = useState<Role | null>(null)
   const [tokens, setTokens] = useState<Partial<Record<Role, string>>>({})
   const allowed = member && can(member.role, 'inviter')
 
@@ -42,13 +43,15 @@ export function InvitesPanel() {
         const url = t ? inviteUrl(t) : ''
         return (
           <div key={r}>
-          <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-            <span className="font-semibold">{ROLE_LABELS[r]}</span>
+          <div className="space-y-2.5 px-5 py-4">
+            <span className="block font-semibold">{ROLE_LABELS[r]}</span>
             {t ? (
-              <span className="flex gap-2">
-                <button className="btn-ghost btn-sm !px-2.5" aria-label={`QR code ${ROLE_LABELS[r]}`} onClick={() => setQr(qr === r ? null : r)}><QrIcon size={16} /></button>
-                <button className="btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(url)}><Copy size={15} />Copier</button>
-                <a href={whatsappHref(r, url)} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-ink hover:brightness-110"><Share2 size={15} />WhatsApp</a>
+              <span className="grid grid-cols-[auto_1fr_1fr] gap-2">
+                <button className="btn-ghost btn-sm !px-3" aria-label={`QR code ${ROLE_LABELS[r]}`} aria-pressed={qr === r} onClick={() => setQr(qr === r ? null : r)}><QrIcon size={16} /></button>
+                <button className="btn-ghost btn-sm min-w-0" onClick={() => { navigator.clipboard?.writeText(url); setCopie(r); setTimeout(() => setCopie(null), 1800) }}>
+                  {copie === r ? <><Check size={15} />Copié</> : <><Copy size={15} />Copier</>}
+                </button>
+                <a href={whatsappHref(r, url)} target="_blank" rel="noreferrer" className="btn btn-sm min-w-0 bg-[#25D366] text-ink hover:brightness-110"><Share2 size={15} />WhatsApp</a>
               </span>
             ) : <span className="text-sm text-mist">…</span>}
           </div>

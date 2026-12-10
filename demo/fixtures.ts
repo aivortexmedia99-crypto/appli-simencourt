@@ -1,7 +1,7 @@
 const T = '5f000000-0000-0000-0000-000000000001'
 const names = ['Sandrine Lefebvre', 'Chloé Martin', 'Manon Dupuis', 'Léa Caron', 'Inès Delattre', 'Camille Petit', 'Océane Roussel', 'Julie Lemaire', 'Emma Vasseur', 'Sarah Bocquet', 'Laura Fontaine', 'Pauline Hennebelle', 'Marc Lefebvre (arbitre)']
 const roles = ['coach', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'joueuse', 'parent', 'arbitre']
-export const members = names.map((n, i) => ({ id: 'm' + i, team_id: T, user_id: i === 0 ? 'u1' : 'u' + (i + 1), role: roles[i], display_name: n }))
+export const members = names.map((n, i) => ({ id: 'm' + i, team_id: T, user_id: i === 0 ? 'u1' : 'u' + (i + 1), role: roles[i], display_name: n, bureau: i === 0 ? 'president' : i === 3 ? 'tresoriere' : null }))
 const day = (d: number, h = 10) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, 0, 0, 0); return x.toISOString() }
 const events = [
   { id: 'fc6a5369-681f-4fdc-8a66-a323f418161e', team_id: T, kind: 'match', competition: 'championnat', opponent: 'Haillicourt ES', is_home: false, meet_at: day(4, 9), starts_at: day(4, 10), location: 'Stade de Haillicourt', maps_url: 'https://maps.google.com', format: 'a8', fff_match_id: null },
@@ -45,6 +45,7 @@ export const db = {
   ], compositions: [], invites: [], emergency_contacts: [], message_reactions: [],
 }
 export const rpcs = {
+  total_cotisations: 54000,
   classement: [
     ['BONNIERES HOUVIN AS', 13, 5, 4, 1, 0, 13], ['HAILLICOURT ES', 13, 6, 4, 1, 1, 7], ['SERVINS VERDREL FC', 7, 5, 2, 1, 2, -1], ['HESDIGNEUL US', 6, 4, 2, 0, 2, -4],
     ['BARLIN AS', 3, 5, 1, 0, 4, -5], ['SFFC', 2, 4, 0, 2, 2, -5], ['VERDREL AEP', 1, 4, 1, 1, 2, -2], ['HERSIN FC 3', 0, 1, 0, 0, 1, -3], ['AUCHEL FC', 0, 0, 0, 0, 0, 0],
