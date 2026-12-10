@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { NavLink } from 'react-router'
 import { CalendarDays, House, MessageCircle, Trophy, Users } from 'lucide-react'
 import { useSession } from './features/auth/AuthProvider'
 import { unreadCounts } from './features/messages/api'
 import { canRead, CHANNELS } from './features/messages/channels'
+import { ActionsRapides } from './features/nav/ActionsRapides'
 
 const items = [
   { to: '/', label: 'Accueil', Icon: House },
@@ -29,17 +30,18 @@ export function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <ul className="mx-auto flex max-w-md items-stretch justify-between rounded-[1.75rem] bg-navy/85 p-1.5 shadow-[0_20px_50px_-10px_rgb(0_0_0/0.7)] ring-1 ring-inset ring-line backdrop-blur-xl">
-        {items.map(({ to, label, Icon }) => (
+        {items.map(({ to, label, Icon }, i) => (<Fragment key={to}>
+          {i === 2 && member.role === 'coach' && <li className="flex items-center px-0.5"><ActionsRapides /></li>}
           <li key={to} className="flex-1">
             <NavLink to={to} end={to === '/'} className={({ isActive }) =>
-              `relative flex flex-col items-center gap-1 rounded-[1.35rem] py-2 text-[11px] font-semibold transition-all duration-200 ${isActive ? 'bg-rose/15 text-rose' : 'text-mist hover:text-white'}`}>
+              `relative flex flex-col items-center gap-1 rounded-[1.35rem] py-2 text-[10px] font-semibold tracking-tight transition-all duration-200 min-[380px]:text-[11px] min-[380px]:tracking-normal ${isActive ? 'bg-rose/15 text-rose' : 'text-mist hover:text-white'}`}>
               <Icon size={22} strokeWidth={2} aria-hidden />{label}
               {to === '/messages' && unread > 0 && (
                 <span aria-label={`${unread} non lus`} className="num absolute right-[22%] top-1 min-w-5 rounded-full bg-rose px-1.5 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-navy">{unread}</span>
               )}
             </NavLink>
           </li>
-        ))}
+        </Fragment>))}
       </ul>
     </nav>
   )

@@ -40,10 +40,20 @@ export function Empty({ children, icon }: { children: React.ReactNode; icon?: Re
 }
 
 export function Loading() {
+  const os = 'skeleton rounded-full'
   return (
-    <div className="space-y-3" aria-label="Chargement…">
+    <div className="space-y-5" aria-label="Chargement…" role="status">
       <span className="sr-only">Chargement…</span>
-      {[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-3xl bg-white/[0.05]" />)}
+      <div className="space-y-2.5 pt-1"><div className={`${os} h-3 w-24`} /><div className="skeleton h-9 w-2/3 rounded-xl" /></div>
+      <div className="skeleton h-44 rounded-[2rem]" />
+      <div className="list-group">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3 px-4 py-3.5">
+            <div className={`${os} h-10 w-10 shrink-0`} />
+            <div className="flex-1 space-y-2"><div className={`${os} h-3`} style={{ width: `${70 - i * 12}%` }} /><div className={`${os} h-2.5 w-1/3`} /></div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

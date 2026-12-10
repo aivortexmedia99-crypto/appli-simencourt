@@ -35,6 +35,7 @@ import { AdversairePage } from './features/adversaire/AdversairePage'
 import { DefisPage } from './features/fun/DefisPage'
 import { LivreOrPage } from './features/fun/LivreOrPage'
 import { InstallerPage } from './features/installer/Installer'
+import { TirerPourActualiser } from './features/nav/TirerPourActualiser'
 
 export { CLUB_NAME }
 
@@ -55,7 +56,7 @@ function Shell({ children }: { children?: React.ReactNode }) {
 
 /** Pages de l'appli : chaque page porte son propre en-tête. */
 function AppPage({ children }: { children: React.ReactNode }) {
-  return <Membres><main className="page-enter mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">{children}</main></Membres>
+  return <Membres><TirerPourActualiser><main className="page-enter mx-auto max-w-md px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-32">{children}</main></TirerPourActualiser></Membres>
 }
 
 /** Pages réservées aux membres connectés. */

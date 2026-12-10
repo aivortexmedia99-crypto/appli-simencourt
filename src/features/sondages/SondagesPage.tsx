@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, CalendarPlus, X } from 'lucide-react'
 import { Empty, Loading, PageHeader } from '../../ui/PageHeader'
@@ -34,8 +34,9 @@ function NewPoll({ teamId, onDone }: { teamId: string; onDone: () => void }) {
 export function SondagesPage() {
   const { member } = useSession()
   const [polls, setPolls] = useState<api.Poll[] | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [dates, setDates] = useState(false)
+  const [params] = useSearchParams()
+  const [creating, setCreating] = useState(params.get('nouveau') === '1')
+  const [dates, setDates] = useState(params.get('match') === '1')
   const navigate = useNavigate()
   const reload = useCallback(() => { if (member) api.listPolls(member.team_id).then(setPolls) }, [member])
   useEffect(reload, [reload])

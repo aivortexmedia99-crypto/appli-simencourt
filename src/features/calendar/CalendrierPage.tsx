@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ChevronRight, Dumbbell, MapPin, Plus, Repeat } from 'lucide-react'
 import { useSession } from '../auth/AuthProvider'
 import { can } from '../../lib/roles'
@@ -28,7 +28,8 @@ function parMois(events: Event[]): [string, Event[]][] {
 export function CalendrierPage() {
   const { member } = useSession()
   const [events, setEvents] = useState<Event[] | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [params] = useSearchParams()
+  const [adding, setAdding] = useState(params.get('nouveau') === '1')
   const [serie, setSerie] = useState(false)
   const [info, setInfo] = useState<string | null>(null)
 

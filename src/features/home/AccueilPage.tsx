@@ -16,6 +16,7 @@ import { MeteoBadge } from '../meteo/MeteoBadge'
 import { EnfantsCard } from '../parents/EnfantsCard'
 import { BandeauInstallation } from '../installer/Installer'
 import { FondEquipe } from '../visuels/FondEquipe'
+import { CompteARebours } from '../nav/CompteARebours'
 
 const ISSUE: Record<Issue, string> = { V: 'bg-win text-ink', N: 'bg-draw text-ink', D: 'bg-loss text-white' }
 
@@ -97,6 +98,7 @@ export function AccueilPage() {
               </ul>
             </Link>
             <MeteoBadge lieu={next} startsAt={next.starts_at} />
+            {isMatch && <CompteARebours startsAt={next.starts_at} />}
             <div className="border-t border-line pt-5"><ConvocationPanel event={next} compact /></div>
           </div>
         )}
