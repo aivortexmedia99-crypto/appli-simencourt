@@ -76,3 +76,7 @@ begin
     synchro_req = net.http_post(c.adresse || '/secours/synchro', v_corps, headers := jsonb_build_object('Content-Type', 'application/json', 'X-Secours', c.jeton), timeout_milliseconds := 15000);
 end $$;
 revoke all on function private.secours_copie(), private.secours_rejouer(uuid, jsonb, timestamptz), private.secours_tick() from public, anon, authenticated;
+
+-- En production seulement (le jeton est créé par la base ; son empreinte SHA-256 va dans wrangler.jsonc) :
+--   insert into private.secours_conf(adresse, cle_publique, projet) values ('https://<appli>', '<clé publiable>', 'https://<projet>.supabase.co');
+--   select cron.schedule('secours', '*/2 * * * *', 'select private.secours_tick()');
