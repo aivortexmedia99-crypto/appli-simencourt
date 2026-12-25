@@ -9,7 +9,7 @@
     "SUPABASE": "https://mdxzettsfwuhvizasyfd.supabase.co",
     "EXPEDITEUR": "aivortex.media99@gmail.com",
     // Empreinte SHA-256 du jeton de synchronisation, qui n'existe en clair que dans la base
-    "EMPREINTE_SYNCHRO": "A_REMPLIR"
+    "EMPREINTE_SYNCHRO": "8b44f3b07b6688081201c6d7db29bda769e54563ce54d3d2ac4d324ee30cb0a6"
   },
   "durable_objects": { "bindings": [{ "name": "CLUB", "class_name": "Club" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Club"] }]
