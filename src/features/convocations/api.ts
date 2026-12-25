@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase'
+import { suivreEnPanne, supabase } from '../../lib/supabase'
 import type { Role } from '../../lib/roles'
 import type { Status } from './format'
 
@@ -39,7 +39,8 @@ export function subscribeConvocations(eventId: string, cb: () => void): () => vo
   const ch = supabase.channel('conv-' + eventId)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'convocations', filter: `event_id=eq.${eventId}` }, cb)
     .subscribe()
-  return () => { supabase.removeChannel(ch) }
+  const fin = suivreEnPanne(cb)
+  return () => { fin(); supabase.removeChannel(ch) }
 }
 
 /** Coach : notifie toutes les personnes convoquées qui n'ont pas répondu. Renvoie le nombre relancé. */

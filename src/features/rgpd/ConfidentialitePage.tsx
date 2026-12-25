@@ -10,7 +10,7 @@ export function ConfidentialitePage() {
     <div className="mx-auto max-w-md space-y-4 px-5 pb-16 pt-[max(1.5rem,env(safe-area-inset-top))]">
       <p className="eyebrow">Simencourt Féminin FC</p>
       <h1 className="display text-4xl">Confidentialité</h1>
-      <p className="text-sm text-mist">Version 1 · 10 décembre 2026</p>
+      <p className="text-sm text-mist">Version 1 · mise à jour le 25 décembre 2026</p>
 
       <Bloc titre="Qui est responsable ?">
         <p>Le club Simencourt Féminin FC, via son bureau. Pour toute question sur tes données : la messagerie de l’appli, ou <a className="underline" href="mailto:aivortex.media99@gmail.com">aivortex.media99@gmail.com</a>.</p>
@@ -45,6 +45,7 @@ export function ConfidentialitePage() {
       <Bloc titre="Où sont les données ?">
         <p>Elles sont <b>hébergées dans l’Union européenne, à Paris</b>, chez Supabase. L’appli est servie par Cloudflare. La lettre aux supporters est envoyée par Brevo (France). Les notifications passent par le service de ton téléphone (Google ou Apple).</p>
         <p>Pour marcher même si le serveur est en panne, l’appli garde sur <b>ton téléphone</b> une copie de ce que tu as consulté (30 jours au plus). La santé, les signalements et les paiements n’y sont jamais copiés. Te déconnecter efface cette copie.</p>
+        <p>Un <b>serveur de secours</b>, hébergé en Europe chez Cloudflare, garde une copie de l’essentiel : noms et rôles, agenda, réponses aux convocations, messages récents et classement. Il sert quand le serveur principal est bloqué. Il ne reçoit jamais la santé, les absences, les signalements, les contacts d’urgence ni les paiements.</p>
         <p>Rien n’est vendu ni utilisé pour de la publicité. L’appli n’a pas de traceur publicitaire. Elle garde seulement quelques réglages sur ton téléphone (thème, équipe choisie…).</p>
       </Bloc>
 

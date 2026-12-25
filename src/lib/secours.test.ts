@@ -35,7 +35,7 @@ test('garde les envois, montre la réponse, puis les envoie une seule fois au re
   expect((await (await s.fetch(u, { headers: H() })).json())[0].status).toBe('present')
   panne = false; await Promise.all([s.fetch(u, { headers: H() }), s.fetch(u, { headers: H() })]); await attendre(); await s.fetch(u, { headers: H() }); await attendre()
   expect(envois).toEqual(['PATCH /rest/v1/convocations?id=eq.c1 {"status":"present"}', 'POST /rest/v1/messages {"team_id":"t","channel":"equipe","body":"salut"}'])
-  expect(s.etat()).toEqual({ panne: false, attente: 0 })
+  expect(s.etat()).toEqual({ panne: false, attente: 0, relais: false })
 })
 test('une autre écriture échoue clairement', async () => {
   const s = creerSecours(R, memoire(), serveur); panne = true
@@ -59,4 +59,15 @@ test('au retour, renouvelle le vrai jeton après un 401', async () => {
 test('se déconnecter efface la copie', async () => {
   const g = memoire(), s = creerSecours(R, g, serveur); await s.fetch(R + '/rest/v1/events?select=*', { headers: H() }); await attendre(); panne = true
   expect((await s.fetch(R + '/auth/v1/logout?scope=global', { method: 'POST', headers: H() })).ok).toBe(true); expect(await g.keys()).toEqual([])
+})
+test('en panne, l’essentiel passe par le serveur de secours ; un refus reste un refus', async () => {
+  const vus: string[] = []
+  const f = vi.fn(async (u: RequestInfo | URL, i?: RequestInit) => { const s = String(u); if (s.startsWith(R)) return rep({}, 402); vus.push((i?.method ?? 'GET') + ' ' + s); return i?.method === 'PATCH' ? rep({}, 403) : i?.method === 'POST' ? rep(null, 204) : rep([{ id: 'e1' }]) }) as unknown as typeof fetch
+  const s = creerSecours(R, memoire(), f, '/secours')
+  expect(await (await s.fetch(R + '/rest/v1/events?select=id', { headers: H() })).json()).toEqual([{ id: 'e1' }])
+  expect((await s.fetch(R + '/rest/v1/messages', { method: 'POST', headers: H(), body: '{"body":"a"}' })).ok).toBe(true)
+  expect((await s.fetch(R + '/rest/v1/convocations?id=eq.c1', { method: 'PATCH', headers: H(), body: '{"status":"presente"}' })).status).toBe(403)
+  expect((await s.fetch(R + '/rest/v1/blessures?select=*', { headers: H() })).status).toBe(503)
+  expect(s.etat()).toEqual({ panne: true, attente: 0, relais: true })
+  expect(vus).toEqual(['GET /secours/rest/v1/events?select=id', 'POST /secours/rest/v1/messages', 'PATCH /secours/rest/v1/convocations?id=eq.c1'])
 })

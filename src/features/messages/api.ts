@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase'
+import { suivreEnPanne, supabase } from '../../lib/supabase'
 import type { Channel } from './channels'
 
 export type Msg = { id: string; channel: Channel; author_member_id: string | null; body: string; created_at: string
@@ -43,5 +43,6 @@ export function subscribeMessages(teamId: string, channel: Channel, cb: () => vo
     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `team_id=eq.${teamId}` }, cb)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, cb)
     .subscribe()
-  return () => { supabase.removeChannel(ch) }
+  const fin = suivreEnPanne(cb)
+  return () => { fin(); supabase.removeChannel(ch) }
 }

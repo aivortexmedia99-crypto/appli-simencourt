@@ -1,8 +1,16 @@
+// Cloudflare : l'appli (dist/) et le serveur de secours (worker/, adresses /secours/...).
+// À ajouter à la main dans Cloudflare, en « Secret » : BREVO_API_KEY (code de connexion par e-mail pendant une panne).
 {
   "name": "appli-simencourt",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/secours/*"] },
+  "vars": {
+    "SUPABASE": "https://mdxzettsfwuhvizasyfd.supabase.co",
+    "EXPEDITEUR": "aivortex.media99@gmail.com",
+    // Empreinte SHA-256 du jeton de synchronisation, qui n'existe en clair que dans la base
+    "EMPREINTE_SYNCHRO": "A_REMPLIR"
+  },
+  "durable_objects": { "bindings": [{ "name": "CLUB", "class_name": "Club" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Club"] }]
 }
