@@ -44,6 +44,7 @@ export function ConfidentialitePage() {
 
       <Bloc titre="Où sont les données ?">
         <p>Elles sont <b>hébergées dans l’Union européenne, à Paris</b>, chez Supabase. L’appli est servie par Cloudflare. La lettre aux supporters est envoyée par Brevo (France). Les notifications passent par le service de ton téléphone (Google ou Apple).</p>
+        <p>Pour marcher même si le serveur est en panne, l’appli garde sur <b>ton téléphone</b> une copie de ce que tu as consulté (30 jours au plus). La santé, les signalements et les paiements n’y sont jamais copiés. Te déconnecter efface cette copie.</p>
         <p>Rien n’est vendu ni utilisé pour de la publicité. L’appli n’a pas de traceur publicitaire. Elle garde seulement quelques réglages sur ton téléphone (thème, équipe choisie…).</p>
       </Bloc>
 

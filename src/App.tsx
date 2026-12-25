@@ -52,6 +52,7 @@ import { DefisPage } from './features/fun/DefisPage'
 import { LivreOrPage } from './features/fun/LivreOrPage'
 import { InstallerPage } from './features/installer/Installer'
 import { TirerPourActualiser } from './features/nav/TirerPourActualiser'
+import { BandeauSecours } from './ui/BandeauSecours'
 import { Transition } from './features/nav/Transition'
 
 export { CLUB_NAME }
@@ -82,7 +83,7 @@ function Membres({ children }: { children: React.ReactNode }) {
   if (loading) return <div className="mx-auto max-w-md px-5 pt-10"><Loading /></div>
   if (!session) return <Navigate to="/connexion" replace />
   if (!member) return <AccordConfidentialite><div className="mx-auto max-w-md space-y-4 px-5 pt-16"><Empty>Tu n'es dans aucune équipe pour l'instant. Demande un lien d'invitation au coach.</Empty><MesDonnees /></div></AccordConfidentialite>
-  return <AccordConfidentialite>{children}<BottomNav /></AccordConfidentialite>
+  return <AccordConfidentialite><BandeauSecours />{children}<BottomNav /></AccordConfidentialite>
 }
 
 export function AppRoutes() {

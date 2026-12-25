@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { sendMagicLink, signInWithGoogle } from './login'
 
+const BLOQUE = "Le serveur de l'appli est bloqué pour le moment. Ça ne vient pas de toi : réessaie plus tard."
+
 /** Connexion sans mot de passe : lien par e-mail ou Google. Revient sur `returnTo`. */
 export function LoginButtons({ returnTo }: { returnTo: string }) {
   const [email, setEmail] = useState('')
@@ -19,9 +21,9 @@ export function LoginButtons({ returnTo }: { returnTo: string }) {
       <button className="btn-primary w-full" onClick={async () => {
         setError(null)
         if (!email.includes('@')) { setError('Indique une adresse e-mail valide'); return }
-        try { await sendMagicLink(email, returnTo); setSent(true) } catch { setError("L'envoi a échoué, réessaie.") }
+        try { await sendMagicLink(email, returnTo); setSent(true) } catch (e) { setError(/bloqué/.test(String(e)) ? BLOQUE : "L'envoi a échoué, réessaie.") }
       }}>Recevoir un lien par e-mail</button>
-      <button className="btn w-full bg-white text-ink hover:bg-white/90" onClick={() => signInWithGoogle(returnTo)}>
+      <button className="btn w-full bg-white text-ink hover:bg-white/90" onClick={() => { setError(null); signInWithGoogle(returnTo)?.catch((e) => setError(/bloqué/.test(String(e)) ? BLOQUE : 'La connexion a échoué, réessaie.')) }}>
         Continuer avec Google
       </button>
       {error && <p className="text-sm text-rose">{error}</p>}
